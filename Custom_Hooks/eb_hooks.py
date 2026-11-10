@@ -99,6 +99,10 @@ VETOED_INSTALLATIONS = {
         'BullMPI', 'BullMPI-settings',
         'VTune', 'intel-XED', 'intel-mbuild',
     ],
+    'jupiter_zen5': [
+        'BullMPI', 'BullMPI-settings',
+        'NVPL',
+    ],
     'jedi': [
         'Advisor', 'AOCC', 'AOCL-BLAS', 'AMD-uProf',
         'Intel', 'intel-compilers', 'imkl',
@@ -209,13 +213,24 @@ REQUIRE_MODALTSOFTNAME = {
 }
 
 
+def get_system_name():
+    "Determine the name of the system (respecting the CPU architecture on Jupiter)"
+    system_name = os.getenv('LMOD_SYSTEM_NAME')
+    if system_name is not None:
+        return system_name
+    with open('/etc/FZJ/systemname') as sn:
+        system_name = sn.read().strip()
+    if system_name == 'jupiter':
+        with open('/etc/FZJ/architecture') as af:
+            architecture = af.read().strip()
+        if architecture == 'x86_64':
+            system_name = 'jupiter_zen5'
+    return system_name
+
 def installation_vetoer(ec):
     "Check whether this package is NOT supposed to be installed in this system, and abort if necessary"
     name = ec['name']
-    system_name = os.getenv('LMOD_SYSTEM_NAME')
-    if system_name is None:
-        with open('/etc/FZJ/systemname') as sn:
-            system_name = sn.read().strip()
+    system_name = get_system_name()
     if name in VETOED_INSTALLATIONS[system_name]:
         print_warning(
             "\nYou are attempting to install software that should not be installed in this system.\n"
@@ -389,10 +404,7 @@ def parse_hook(ec, *args, **kwargs):
 
 def get_combined_tweakable_deps():
     # Read system_name
-    system_name = os.getenv('LMOD_SYSTEM_NAME')
-    if system_name is None:
-        with open('/etc/FZJ/systemname') as sn:
-            system_name = sn.read().strip()
+    system_name = get_system_name()
 
     # Combine global and system-specific dependencies
     combined_tweakable_deps = TWEAKABLE_DEPENDENCIES.copy()

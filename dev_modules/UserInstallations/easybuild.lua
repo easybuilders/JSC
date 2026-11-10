@@ -37,13 +37,19 @@ end
 local systemname = capture("cat /etc/FZJ/systemname")
 --Sanitize systemname
 systemname = string.gsub(systemname, "\n", "")
+-- Read architecture
+local architecture = capture("cat /etc/FZJ/architecture")
+--Sanitize architecture
+architecture = string.gsub(architecture, "\n", "")
 
 -- Set the path for all system EasyBuild extras
 local usersoftware_swmanage
-if ( systemname == "jupiter" and convertToCanonical(stage) < convertToCanonical("2027") ) then
-    usersoftware_swmanage = os.getenv("JUSTUSERSOFTWARE_swmanage")
+-- Don't rely on $USERSOFTWARE_swmanage for this vars, since not all users have them defined
+-- harcoded paths are better for now.
+if ( systemname == "jupiter" and convertToCanonical(stage) >= convertToCanonical("2027") ) then
+    usersoftware_swmanage = "/e/usersoftware/swmanage"
 else
-    usersoftware_swmanage = os.getenv("USERSOFTWARE_swmanage")
+    usersoftware_swmanage = "/p/usersoftware/swmanage"
 end
 local common_eb_path = pathJoin(usersoftware_swmanage, "user_installations")
 
@@ -110,11 +116,21 @@ end
 local systemname = capture("cat /etc/FZJ/systemname")
 --Sanitize systemname
 systemname = string.gsub(systemname, "\n", "")
+-- Read architecture
+local architecture = capture("cat /etc/FZJ/architecture")
+--Sanitize architecture
+architecture = string.gsub(architecture, "\n", "")
 local lmod_systemname = os.getenv("LMOD_SYSTEM_NAME")
 
 -- To support cross-compilation
 if lmod_systemname == "jureca_mi200" then
     systemname = lmod_systemname
+end
+
+-- Distinguish the Jupiter Cluster (Zen5) from the Jupiter Booster in our paths
+local systemname_dir = systemname
+if ( systemname == "jupiter" and architecture == "x86_64" ) then
+    systemname_dir = systemname.."_zen5"
 end
 
 -- Verify that this is a system wide EasyBuild since we rely on this below
@@ -128,7 +144,7 @@ if mode()=="load" then
 end
 
 -- Set up exactly where we put our installations
-local subdir_user_modules = pathJoin("easybuild", systemname)
+local subdir_user_modules = pathJoin("easybuild", systemname_dir)
 local home_eb = pathJoin(os.getenv("HOME"), subdir_user_modules)
 local project_eb = nil
 local install_eb = home_eb
@@ -239,7 +255,7 @@ if tonumber(nproc) > 8 then
 end
 
 -- Set overlay
-gr_overlay_path = pathJoin(overlay_path, systemname.."_overlay")
+gr_overlay_path = pathJoin(overlay_path, systemname_dir.."_overlay")
 prepend_path("EASYBUILD_ROBOT", gr_overlay_path)
 prepend_path("EASYBUILD_ROBOT_PATHS", gr_overlay_path)
 
@@ -263,8 +279,16 @@ elseif systemname == "jureca_arm" then
     optarch = ""
     cuda_compute = "8.0"
 -- JURECA-GH or JEDI
-elseif systemname == "jureca_gh" or systemname == "jedi" or systemname == "jupiter" then
+elseif systemname == "jureca_gh" or systemname == "jedi" then
     optarch = "GCC:mcpu=native"
+    cuda_compute = "9.0"
+-- JUPITER Booster (aarch64)
+elseif ( systemname == "jupiter" and architecture == "aarch64" ) then
+    optarch = "GCC:mcpu=native"
+    cuda_compute = "9.0"
+-- JUPITER Cluster Zen5 (x86_64)
+elseif ( systemname == "jupiter" and architecture == "x86_64" ) then
+    optarch = "GCCcore:-march=znver5 -mtune=znver5; GCC:-march=znver5 -mtune=znver5; llvm-compilers:-march=znver5 -mtune=znver5"
     cuda_compute = "9.0"
 -- JURECA-SPR
 elseif systemname == "jureca_spr" or systemname == "jureca_hwai" then
@@ -273,7 +297,11 @@ elseif systemname == "jureca_spr" or systemname == "jureca_hwai" then
 -- JUSUF
 elseif systemname == "jusuf" then
     optarch = "Intel:march=core-avx2"
-    cuda_compute = "7.0"
+    if convertToCanonical(stage) >= convertToCanonical("2027") then
+        cuda_compute = "7.5"
+    else
+        cuda_compute = "7.0"
+    end
 end
 
 -- Default
@@ -320,7 +348,7 @@ prepend_path("LM_LICENSE_FILE", "1703@licsrv13.zam.kfa-juelich.de:".. -- TotalVi
 setenv("EASYBUILD_PREFIX", install_eb)
 
 -- Make sure that people build in a unique space so we avoid stepping on each others toes as much as possible
-setenv("EASYBUILD_BUILDPATH", pathJoin("/dev/shm", user, systemname))
+setenv("EASYBUILD_BUILDPATH", pathJoin("/dev/shm", user, systemname_dir))
 
 -- We add our custom Toolchains directory, it must be appended so as not to interfere with the EasyBuild installation
 setenv("EASYBUILD_INCLUDE_TOOLCHAINS", pathJoin(custom_toolchains_path, "\z*.py")..','..pathJoin(custom_toolchains_path, "fft", "\z*.py")..','..pathJoin(custom_toolchains_path, "compiler", "\z*.py"))

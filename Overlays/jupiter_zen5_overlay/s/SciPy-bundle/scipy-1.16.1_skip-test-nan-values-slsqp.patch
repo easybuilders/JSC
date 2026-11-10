@@ -1,0 +1,24 @@
+skip SLSQP variant of test_nan_values: feeding NaN values to the SLSQP optimizer
+leads to a LAPACK error report (XERBLA) from MKL's dgelsy; the error handler
+then loops forever between the xerbla interposed by FlexiBLAS and MKL's XERBLA
+trampoline (jmp XERBLA@plt), hanging the scipy test suite at 100% CPU on
+x86_64/Zen5 with FlexiBLAS + imkl.
+
+Site-specific workaround for SciPy-bundle on jupiter_zen5.
+--- scipy-1.16.1.orig/scipy/optimize/tests/test_optimize.py	2026-11-05 10:28:54.711258385 +0100
++++ scipy-1.16.1/scipy/optimize/tests/test_optimize.py	2026-11-05 10:28:54.718258430 +0100
+@@ -1556,7 +1556,13 @@
+ 
+     @pytest.mark.parametrize('method', ['nelder-mead', 'powell', 'cg', 'bfgs',
+                                         'newton-cg', 'l-bfgs-b', 'tnc',
+-                                        'cobyqa', 'slsqp',
++                                        'cobyqa',
++                                        pytest.param(
++                                            'slsqp',
++                                            marks=pytest.mark.skip(
++                                                reason='SLSQP with NaN input triggers a LAPACK '
++                                                       'XERBLA error which loops forever between '
++                                                       'the FlexiBLAS and MKL xerbla handlers')),
+                                         'trust-constr', 'dogleg', 'trust-ncg',
+                                         'trust-exact', 'trust-krylov'])
+     def test_nan_values(self, method, num_parallel_threads):

@@ -1,0 +1,33 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'jupyterlab-hub-credit-extension'
+version = '0.4.0'
+
+homepage = "https://github.com/jsc-jupyter/jupyterlab-hub-credit-extension"
+
+description = """
+Jupyter extension to keep track of JupyterHub Credits
+"""
+
+toolchain = {'name': 'GCCcore', 'version': '14.3.0'}
+
+builddependencies = [
+    ('binutils', '2.44'),
+    ('hatch-jupyter-builder', '0.9.1'),
+]
+
+dependencies = [
+    ('Python', '3.13.5'),
+    ('jupyter-server', '2.17.0'),
+]
+
+exts_list = [
+    ('jupyterlab_hub_credit_extension', version, {
+        'checksums': ['187807e66a263dc0cce92ab2206f998580f6c61c0c658b9eb0fcb8d551a17114'],
+    }),
+]
+
+modextrapaths = {'EB_ENV_JUPYTER_ROOT': ''}
+
+moduleclass = 'tools'

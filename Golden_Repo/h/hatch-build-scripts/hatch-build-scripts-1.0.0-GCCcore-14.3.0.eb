@@ -1,0 +1,27 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'hatch-build-scripts'
+version = '1.0.0'
+
+homepage = 'https://github.com/rmorshea/hatch-build-scripts'
+description = """A plugin for Hatch that runs build scripts and saves their artifacts."""
+
+toolchain = {'name': 'GCCcore', 'version': '14.3.0'}
+
+builddependencies = [
+    ('binutils', '2.44'),
+]
+
+dependencies = [
+    ('Python', '3.13.5'),
+    ('hatchling', '1.27.0'),
+]
+
+exts_list = [
+    ('hatch_build_scripts', '1.0.0', {
+        'checksums': ['563735e2f265c9e1b92dece6f762309114505ffaf6e5d51d462eb6a3b4f14640'],
+    }),
+]
+
+moduleclass = 'devel'

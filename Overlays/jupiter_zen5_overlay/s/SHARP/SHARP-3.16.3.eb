@@ -1,0 +1,65 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'MakeCp'
+
+name = 'SHARP'
+version = '3.16.3'
+local_hpcx_version = '2.51'
+
+homepage = 'https://networking-docs.nvidia.com/software/accelerator-software#nvidiatab-nvidia-sharp'
+description = """
+NVIDIA Scalable Hierarchical Aggregation and Reduction Protocol (SHARP™) improves the performance
+of MPI operations by offloading them from the CPU to the switch network and eliminating the need
+to send data multiple times, decreasing the amount of data traversing the network and
+dramatically reducing MPI operation time.
+
+This package also includes NCCL plug-ins for switch-based collectives (SHARP).
+"""
+toolchain = SYSTEM
+
+# By downloading, you accept the HPC-X Software License Agreement
+# https://developer.nvidia.com/networking/hpc-x/eula
+local_tarball_tmpl = 'hpcx-v%s-gcc-doca_ofed-redhat9-cuda%%(cudaver)s-%s.tbz'
+source_urls = ['https://content.mellanox.com/hpc/hpc-x/v%s_cuda%%(cudaver)s/' % local_hpcx_version]
+sources = [local_tarball_tmpl % (local_hpcx_version, '%(arch)s')]
+checksums = [
+    {
+        local_tarball_tmpl % (local_hpcx_version, 'aarch64'):
+            'c10c203bee1da7189334d8ca4f602b21bbbcc2e44c0d0728b4840ddfe2c7ae5d',
+        local_tarball_tmpl % (local_hpcx_version, 'x86_64'):
+            '75131ed5bcf4fc0ddaa372ca10a572d37f70f79b9f9f9903983f34258fa92810',
+    }
+]
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM)
+]
+
+skipsteps = ['build']
+
+files_to_copy = [
+    'nccl_spectrum-x_plugin',
+    'sharp/share/doc',
+    'sharp/lib',
+    'sharp/include',
+    'sharp/bin',
+]
+
+postinstallcmds = [
+    'rm %(installdir)s/bin/sharp_am*',
+]
+
+modextrapaths = {
+    'LD_LIBRARY_PATH': 'nccl_spectrum-x_plugin/lib',
+}
+
+modextravars = {
+    'SHARP_COLL_ENABLE_SAT': '1',
+    'SHARP_SMX_SOCK_ADDR_FAMILY': 'ipv4',
+}
+
+sanity_check_paths = {
+    'files': ['lib/libsharp.so', 'nccl_spectrum-x_plugin/lib/libnccl-net.so'],
+    'dirs': [],
+}
+
+moduleclass = 'lib'

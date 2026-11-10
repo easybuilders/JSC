@@ -1,0 +1,40 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'k3d'
+version = '2.18.1'
+
+homepage = "https://github.com/K3D-tools/K3D-jupyter"
+
+description = """
+K3D lets you create 3D plots backed by WebGL with high-level API 
+"""
+
+toolchain = {'name': 'GCCcore', 'version': '14.3.0'}
+
+builddependencies = [
+    ('binutils', '2.44'),
+    ('hatch-jupyter-builder', '0.9.1')
+]
+
+dependencies = [
+    ('Python', '3.13.5'),
+    ('jupyter-server', '2.17.0'),
+    ('SciPy-bundle', '2025.07', '', ('gcccoreflexiblas', '14.3.0-3.4.5'))
+]
+
+exts_list = [
+    ('traittypes', '0.2.3', {
+        'checksums': ['212feed38d566d772648768b78d3347c148ef23915b91c02078188e631316c86'],
+    }),
+    ('deepcomparer', '0.4.0', {
+        'checksums': ['c99a1fd328b350bbdfcf597f61e1cfb76d150c38dedf46ec709bf5eeeb7b88de'],
+    }),
+    ('k3d', version, {
+        'checksums': ['7c318da921186f314937265de91c39d53f90c6dda348423bef93f7c60e2896e4'],
+    }),
+]
+
+modextrapaths = {'EB_ENV_JUPYTER_ROOT': ''}
+
+moduleclass = 'tools'

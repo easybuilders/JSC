@@ -1,0 +1,35 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'tvb-ext-unicore'
+version = '3.1.1'
+
+homepage = "https://github.com/the-virtual-brain/tvb-ext-unicore"
+
+description = """
+This jupyter extension offers a UI component to monitor HPC jobs through Unicore interface.
+"""
+
+toolchain = {'name': 'GCCcore', 'version': '14.3.0'}
+
+builddependencies = [
+    ('binutils', '2.44'),
+    ('hatch-jupyter-builder', '0.9.1'),
+]
+
+dependencies = [
+    ('Python', '3.13.5'),
+    ('jupyter-server', '2.17.0'),
+    ('JupyterLab', '4.5.5'),  # explicitly required
+    ('pyunicore', '1.3.5'),
+]
+
+exts_list = [
+    ('tvb_ext_unicore', '%(version)s', {
+        'checksums': ['044b11589a193e6996978c06d7a7654e466afe14b40b7b0dd3ee2b49eeb2e1d8'],
+    }),
+]
+
+modextrapaths = {'EB_ENV_JUPYTER_ROOT': ''}
+
+moduleclass = 'tools'

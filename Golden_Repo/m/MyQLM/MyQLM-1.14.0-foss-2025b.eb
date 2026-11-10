@@ -1,0 +1,283 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'MyQLM'
+version = '1.14.0'
+
+homepage = 'https://atos.net/en/lp/myqlm'
+description = """myQLM is a quantum software stack for writing, simulating, optimizing, and executing quantum programs.
+    myQLM also interfaces with the QLM, for Quantum Learning Machine, the quantum programming appliance of Atos."""
+
+toolchain = {'name': 'foss', 'version': '2025b'}
+
+builddependencies = [
+    ('CMake', '4.0.3'),
+    ('maturin', '1.9.1'),
+    ('setuptools-rust', '1.11.0'),
+    ('hatchling', '1.27.0'),
+    ('pybind11', '3.0.0'),
+    ('PDM', '2.25.5'),
+]
+
+dependencies = [
+    ('Python', '3.13.5'),
+    ('SciPy-bundle', '2025.07', '', ('gcccoreflexiblas', '14.3.0-3.4.5')),
+    ('dill', '0.4.0'),
+    ('networkx', '3.5', '', ('gcccoreflexiblas', '14.3.0-3.4.5')),
+    ('tqdm', '4.67.1'),
+    ('CUDA', '13', '', SYSTEM),
+    ('matplotlib', '3.10.5', '', ('gcccoreflexiblas', '14.3.0-3.4.5')),
+    ('plotly.py', '6.5.0'),
+    ('Qutip', '5.2.1'),
+    ('IPython', '9.4.0'),
+    ('jax', '0.8.1', '', ('gcccoreflexiblas', '14.3.0-3.4.5')),
+    ('Pulser', '1.6.2'),
+    ('Cirq', '2025.09'),
+    ('Qiskit', '2.2.0'),
+    ('SymEngine-Python', '0.14.0'),
+    ('ml_dtypes', '0.5.3', '', ('gcccoreflexiblas', '14.3.0-3.4.5')),
+    ('qoqo-quest', '0.18.0'),
+]
+
+local_architecture = {
+    'aarch64': '2_34_aarch64',
+    'x86_64':  '2_28_x86_64'
+}
+
+exts_list = [
+    ('Wand', '0.6.13', {
+        'checksums': ['f5013484eaf7a20eb22d1821aaefe60b50cc329722372b5f8565d46d4aaafcca'],
+    }),
+    ('thrift', '0.23.0', {
+        'checksums': ['5f43448a92c36ed6a450048355d10e231a1787e4c28965f08fabac0eb978914c'],
+    }),
+    ('svgwrite', '1.4.3', {
+        'checksums': ['a8fbdfd4443302a6619a7f76bc937fc683daf2628d9b737c891ec08b8ce524c3'],
+        'source_tmpl': '%(name)s-%(version)s.zip'
+    }),
+    ('stim', '1.15.0', {
+        'checksums': ['95236006859d6754be99629d4fb44788e742e962ac8c59caad421ca088f7350e'],
+    }),
+    ('qat_comm', '1.9.2', {
+        'modulename': 'qat.comm',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                'fe5348bb9ad1421b7a1aa081659e46fabec03075265423a2262a095b1b7a6cf9',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '9523bf0bf0917ee34e376d1892720e42065184bf6f4a5e9a1bbf49e42ba7a813',
+        }],
+    }),
+    ('prettytable', '3.16.0', {
+        'checksums': ['3c64b31719d961bf69c9a7e03d0c1e477320906a98da63952bc6698d6164ff57'],
+    }),
+    ('anytree', '2.13.0', {
+        'checksums': ['c9d3aa6825fdd06af7ebb05b4ef291d2db63e62bb1f9b7d9b71354be9d362714'],
+    }),
+    ('qat_core', '1.14.0', {
+        'modulename': 'qat.core',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '949d17ecb2ade3ee25a580eef821cb052af6cc0300f93282770a1afc200b2c14',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '41fd05a09bc85564ca410d0d25eee4b6f0444d173c5feb8607ad8e71254cef8f',
+        }],
+    }),
+    ('qat_linalg_util', '1.1.2', {
+        'modulename': 'qat.linalgutil',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '560bf9ee7e79e89e5ab7ecea9fe808280ee135affd82a8149067c94fa9f21061',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '6f32bfa027c8bb9df5dd096c21c5840738448230a538f726edbf3ea2ee2f8929',
+        }],
+    }),
+    ('qat_lang', '3.4.2', {
+        'modulename': 'qat.lang',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                'b553ecc7f2f98a9813bfdd3049108c7dde31b9caa98ce6c27d74d23f459c56a3',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '4aa60941ebb4f4d1e4cb5cae9438d0af04d965ad273de524c6e262f564b2728c',
+        }],
+    }),
+    ('qat_fusion', '0.4.2', {
+        'modulename': 'qat.fusion',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '6e9de6afa63a1c0aa3bf240adf6f1ab12b2956df1b22f6381161841e2b82eb3b',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                'c89f5550c0e6e329a77e9c6bcbe6877ad00f518c1a8613f8ac8f702cb2983476',
+        }],
+    }),
+    ('qat_devices', '0.6.2', {
+        'modulename': 'qat.devices',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '1a06d23892956c5dd3542e84ed32836a28eb937957547d86bca415d05776e935',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                'df5b424468a592840171646f26c21b68e1d6ee3df188ae8eb12cf84bcca0feb4',
+        }],
+    }),
+    ('qat_anapli', '0.3.2', {
+        'modulename': 'qat.anapli',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '83c22d349faca060af3b052c306f7738fe06555b57fb99fe7dcd1bdabfb80007',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '0bacb4fc1844f8ece0ee42bc35656a332aa35add55f0180bf25ed7a14559d665',
+        }],
+    }),
+    ('myqlm_contrib', '1.11.1', {
+        'modulename': 'qat.sabre',
+        'source_tmpl': '%(name)s-%(version)s-py3-none-any.whl',
+        'checksums': ['9dc5e807a43d33d6fb1fb22f46f5071d8922e5c33fa761d69bfa8edc27da3612'],
+    }),
+    ('qat_variational', '1.8.2', {
+        'modulename': 'qat.plugins',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '5a442e9cc040c96c74940a91b942efa458a48e91e1c5f97b5bf43b7556b4408c',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                'a611b24e38706dcbfffefc456e94a856eef7d9930633ef7cca8041ba09327531',
+        }],
+    }),
+    ('qat_quops', '1.6.2', {
+        'modulename': 'qat.quops',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                'db288b213ff317bcb158ff3f33d5a9f7cb30e12d45aa0ae03d9084f487ba211f',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '1bed35ed4e17a11d46eadca9fc8ba5b9371488a1bb03930f3852efeb46de88d5',
+        }],
+    }),
+    ('qat_pbo', '1.7.3', {
+        'modulename': 'qat.pbo',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                'dbf1d34d3dbbe3a653b42e9f5dffb3070bcf285f4096dee5325c69e912f6ed17',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '74646ac6510b8d6af877d4332b9421e5aacb9ca5b0bf7acd0cf620812174dac6',
+        }],
+    }),
+    ('qat_hardware', '1.7.4', {
+        'modulename': 'qat.hardware',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '324372019ec665058354698c8b685ba3c64c41f8bf910e0e99098c808d52bd94',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                'e121608b83e0155a84fa217a56ae62bac3325e9a14a2b7d78881f5fdb1fdce20',
+        }],
+    }),
+    ('myqlm_clinalg', '0.5.3', {
+        'modulename': 'qat.clinalg',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '5315cecd459ecc8aa16ab692817ac5e2ec73c6d6f92cdb3e0bfcaa05d4a7bd87',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '361be4d0ed343dd68f8380dc7b9c4ba485b1129108e4f2e930dc3876127140fb',
+        }],
+    }),
+    ('qlmaas', '1.14.0', {
+        'modulename': 'qat.qlmaas',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '8eab29a31d8655f8d525ef522ca622ccfa7ea638ea0f3e5eb28d8408b4d7dd9f',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                'd62e04f511df481737541abbeb3acea47f69693e5f87091c329fdf5cef22fb46',
+        }],
+    }),
+    ('qat_nnize', '1.5.2', {
+        'modulename': 'qat.nnize',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                'ce433874f0af3b773219b9adb266e94f90a2b4e4b8f9e9ef10ee9f0f4bb437bf',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '959ff4edebcec3da45e51e87a34e518701b99dc3dbc8228c9c963360d7894e46',
+        }],
+    }),
+    ('qat_analog', '0.8.2', {
+        'modulename': 'qat.analog',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '5e6090065a0de88dd5390258dd110433c115551465f4905075330ddd27d6b772',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                'c89d1a5b9c6f7f6ef53d16eb04bcf992936ea7dc2350153282bb7ca2e32da67e',
+        }],
+    }),
+    ('myqlm_simulators', '1.11.1', {
+        'modulename': 'qat.pylinalg',
+        'source_tmpl': '%(name)s-%(version)s-py3-none-any.whl',
+        'checksums': ['5b084e14a762b6c3e92eb6f61a4e100b20696a7d502450c0575663bc15dedd60'],
+    }),
+    ('qat_synthopline', '0.6.2', {
+        'modulename': 'qat.synthopline',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '4b76cdb4167bc884d810fa5896a7997fd656bb9c180dfe0052c87ea832124a44',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '75aa2f2714f0fc502189b140fef926044c2a3906cf8f53e4a2800745023f1c31',
+        }],
+    }),
+    ('myqlm_fermion', '1.4.1', {
+        'modulename': 'qat.fermion',
+        'source_tmpl': '%(name)s-%(version)s-py3-none-any.whl',
+        'checksums': ['aa76cfe5295c53908804003679e5ef82e448c5b0747bb0721ef4b31fa187e535'],
+    }),
+    ('myqlm', version, {
+        'modulename': 'qat',
+        'source_tmpl': '%(name)s-%(version)s-py3-none-any.whl',
+        'checksums': ['72780e49b2097f066802cde4d6bae550ececf83f3c4cb6da6f2d311ccc354970'],
+    }),
+    # myqlm-qiskit binding:
+    # Next extensions obtained from 'pip install myqlm-interop[all]' (except pyquil)
+    ('myqlm_interop', '2.1.1', {
+        'modulename': 'qat.interop',
+        'source_tmpl': '%(name)s-%(version)s-py3-none-any.whl',
+        'checksums': ['ea8998fa6ee2e20a885430bc927dfff70f36c748492dd739b2d54722668eebad'],
+    }),
+    # myqlm-pulser binding:
+    ('pulser_myqlm', '0.8.3', {
+        'source_urls': ['https://github.com/pasqal-io/Pulser-myQLM/archive/refs/tags/'],
+        'sources': ['v%(version)s.tar.gz'],
+        'checksums': ['2a3c1ed5d1bb1fc6412543767db2d5cdd6b3c02d7ba959b4033503b24956e971'],
+    }),
+    # qoqo_myqlm returned to myqlm to make qoqo-quest MyQLM independent
+    ('qoqo_myqlm', '0.6.0', {
+        'checksums': ['b4b8afbc2cca63fd1822d01f3413095b1e0e2bda79a6665579e4ea02db3f08eb'],
+    }),
+    # pulser_myqlm qat_interop (qiskit_myqlm) in this easyconfig since they are more stable
+    # pygsti added in mGST easyconfig from now on
+    ('qat_qiskit', '0.1.3', {
+        'modulename': 'qat.qiskit',
+        'source_tmpl': '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['aarch64']:
+                '36ec7c2da234468c2e4521df964f70ddfa9be342829a959e3a7dc1f182d595ec',
+            '%%(name)s-%%(version)s-cp313-cp313-manylinux_%s.whl' % local_architecture['x86_64']:
+                '506b56838275dc5fc59072b5a2693165a9452ef8685c49eac38673aa35442948',
+        }],
+    }),
+]
+
+sanity_check_paths = {
+    'files': ['lib/python%(pyshortver)s/site-packages/qat/__init__.so'],
+    'dirs': ['bin'],
+}
+
+moduleclass = 'quantum'

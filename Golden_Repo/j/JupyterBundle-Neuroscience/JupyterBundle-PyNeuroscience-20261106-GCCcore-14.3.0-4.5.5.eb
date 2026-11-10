@@ -1,0 +1,40 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'Bundle'
+
+name = 'JupyterBundle-PyNeuroscience'
+version = '20261106'
+local_jupyterver = '4.5.5'
+versionsuffix = '-' + local_jupyterver
+
+homepage = "https://jupyter.org/"
+
+description = """
+ This bundles Jupyter-extensions and -kernels of the Neuroscience community.
+"""
+
+toolchain = {'name': 'GCCcore', 'version': '14.3.0'}
+
+dependencies = [
+    # JupyterLab extensions
+    ('tvb-ext-bucket', '2.0.1'),
+    ('tvb-ext-unicore', '3.1.1'),
+    ('tvb-ext-xircuits', '3.0.1'),
+
+    # Jupyter kernels
+    # ('JupyterKernel-EBrains', '24.04', '-' + local_jupyterver),
+    ('JupyterKernel-VirtualBrainTwin', '26.11', '-' + local_jupyterver),
+
+    # Jupyter proxies
+    # ('JupyterProxy-NESTDesktop', '0.4.0'),
+
+    # Extras
+    ('k3d', '2.18.1'),
+    ('ipycanvas', '0.14.3'),
+]
+
+sanity_check_paths = {
+    'files': [],
+    'dirs': ['../../JupyterBundle-PyNeuroscience'],
+}
+
+moduleclass = 'tools'

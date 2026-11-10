@@ -30,11 +30,21 @@ conflict("UserInstallations")
 local systemname = capture("cat /etc/FZJ/systemname")
 --Sanitize systemname
 systemname = string.gsub(systemname, "\n", "")
+-- Read architecture
+local architecture = capture("cat /etc/FZJ/architecture")
+--Sanitize architecture
+architecture = string.gsub(architecture, "\n", "")
 local lmod_systemname = os.getenv("LMOD_SYSTEM_NAME")
 
 -- To support cross-compilation
 if lmod_systemname == "jureca_mi200" then
     systemname = lmod_systemname
+end
+
+-- Distinguish the Jupiter Cluster (Zen5) from the Jupiter Booster in our paths
+local systemname_dir = systemname
+if ( systemname == "jupiter" and architecture == "x86_64" ) then
+    systemname_dir = systemname.."_zen5"
 end
 
 -- Also check that $HOME/easybuild and $USERINSTALLATIONS/easybuild do not exist, so user installations
@@ -43,11 +53,11 @@ if mode()=="load" then
     local user_install_error_msg =  " exists! It might contain user installed software that could\n"..
                                     "interfere with the system wide installation. Please remove this directory "..
                                     "(temporarily if necessary, while you\nperform system-wide installations) and retry."
-    if isDir(pathJoin(os.getenv("USERINSTALLATIONS") or "USERINSTALLATIONS_NOT_DEFINED", pathJoin("easybuild", systemname))) then
-        LmodError(yellow.."$USERINSTALLATIONS/easybuild/"..systemname..user_install_error_msg..normal)
+    if isDir(pathJoin(os.getenv("USERINSTALLATIONS") or "USERINSTALLATIONS_NOT_DEFINED", pathJoin("easybuild", systemname_dir))) then
+        LmodError(yellow.."$USERINSTALLATIONS/easybuild/"..systemname_dir..user_install_error_msg..normal)
     end
-    if isDir(pathJoin(os.getenv("HOME") or "HOME_NOT_DEFINED", pathJoin("easybuild", systemname))) then
-        LmodError(yellow.."$HOME/easybuild/"..systemname..user_install_error_msg..normal)
+    if isDir(pathJoin(os.getenv("HOME") or "HOME_NOT_DEFINED", pathJoin("easybuild", systemname_dir))) then
+        LmodError(yellow.."$HOME/easybuild/"..systemname_dir..user_install_error_msg..normal)
     end
 end
 
@@ -170,7 +180,7 @@ if tonumber(nproc) > 64 then
 end
 
 -- Set overlay
-gr_overlay_path = pathJoin(overlay_path, systemname.."_overlay")
+gr_overlay_path = pathJoin(overlay_path, systemname_dir.."_overlay")
 prepend_path("EASYBUILD_ROBOT", gr_overlay_path)
 prepend_path("EASYBUILD_ROBOT_PATHS", gr_overlay_path)
 
@@ -193,9 +203,17 @@ elseif systemname == "jurecadc" then
 elseif systemname == "jureca_arm" then
     optarch = ""
     cuda_compute = "8.0"
--- JURECA-GH and JEDI
-elseif systemname == "jureca_gh" or systemname == "jedi" or systemname == "jupiter" then
+-- JURECA-GH or JEDI
+elseif systemname == "jureca_gh" or systemname == "jedi" then
     optarch = "GCC:mcpu=native"
+    cuda_compute = "9.0"
+-- JUPITER Booster (aarch64)
+elseif ( systemname == "jupiter" and architecture == "aarch64" ) then
+    optarch = "GCC:mcpu=native"
+    cuda_compute = "9.0"
+-- JUPITER Cluster Zen5 (x86_64)
+elseif ( systemname == "jupiter" and architecture == "x86_64" ) then
+    optarch = "GCCcore:-march=znver5 -mtune=znver5; GCC:-march=znver5 -mtune=znver5; llvm-compilers:-march=znver5 -mtune=znver5"
     cuda_compute = "9.0"
 -- JURECA-SPR
 elseif systemname == "jureca_spr" or systemname == "jureca_hwai" then
@@ -204,7 +222,11 @@ elseif systemname == "jureca_spr" or systemname == "jureca_hwai" then
 -- JUSUF
 elseif systemname == "jusuf" then
     optarch = "Intel:march=core-avx2"
-    cuda_compute = "7.0"
+    if convertToCanonical(stage) >= convertToCanonical("2027") then
+        cuda_compute = "7.5"
+    else
+        cuda_compute = "7.0"
+    end
 end
 
 -- Default
@@ -256,7 +278,7 @@ setenv("EASYBUILD_SOURCEPATH", sources_path)
 setenv("EASYBUILD_INSTALLPATH", stage_path)
 
 -- Make sure that people build in a unique space so we avoid stepping on each others toes as much as possible
-setenv("EASYBUILD_BUILDPATH", pathJoin("/dev/shm", user, systemname))
+setenv("EASYBUILD_BUILDPATH", pathJoin("/dev/shm", user, systemname_dir))
 
 -- We add our custom Toolchains directory, it must be appended so as not to interfere with the EasyBuild installation
 setenv("EASYBUILD_INCLUDE_TOOLCHAINS", pathJoin(custom_toolchains_path, "\z*.py")..','..pathJoin(custom_toolchains_path, "fft", "\z*.py")..','..pathJoin(custom_toolchains_path, "compiler", "\z*.py"))
@@ -338,7 +360,7 @@ setenv("EASYBUILD_MINIMAL_TOOLCHAINS", "1")
 setenv("EASYBUILD_USE_EXISTING_MODULES", "1")
 
 -- Enable user installations
-setenv("EASYBUILD_SUBDIR_USER_MODULES", pathJoin("easybuild", systemname, "modules"))
+setenv("EASYBUILD_SUBDIR_USER_MODULES", pathJoin("easybuild", systemname_dir, "modules"))
 setenv("EASYBUILD_ENVVARS_USER_MODULES", "USERINSTALLATIONS,HOME")
 
 -- Disable RPATH on EasyBuild 5+

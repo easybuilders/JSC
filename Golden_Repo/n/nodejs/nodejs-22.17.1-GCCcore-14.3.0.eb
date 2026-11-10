@@ -17,7 +17,11 @@ toolchainopts = {'optarch': False}
 
 source_urls = ['https://nodejs.org/dist/v%(version)s/']
 sources = ['node-v%(version)s.tar.gz']
-checksums = ['167539d86368bb911488f888a05355df5002b302285d353179c9dd957233add5']
+patches = ['nodejs-CVE-2026-111497_commit67d2947.patch']
+checksums = [
+    '167539d86368bb911488f888a05355df5002b302285d353179c9dd957233add5',
+    '05dc2d2b4cb67f5ac27e3f23c9aab2737ad24dabc98787a10f61735ab633cb17'
+]
 
 builddependencies = [
     ('binutils', '2.44'),

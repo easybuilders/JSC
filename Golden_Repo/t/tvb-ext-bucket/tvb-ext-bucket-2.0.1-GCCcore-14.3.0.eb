@@ -1,0 +1,44 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'tvb-ext-bucket'
+version = '2.0.1'
+
+homepage = "https://github.com/the-virtual-brain/tvb-ext-bucket"
+
+description = """
+Jupyter extension for working with EBRAINS Bucket.
+"""
+
+toolchain = {'name': 'GCCcore', 'version': '14.3.0'}
+
+builddependencies = [
+    ('binutils', '2.44'),
+    ('hatch-jupyter-builder', '0.9.1'),
+]
+
+dependencies = [
+    ('Python', '3.13.5'),
+    ('jupyter-server', '2.17.0'),
+    ('tqdm', '4.67.1'),
+]
+
+exts_list = [
+    ('ebrains_storage', '0.9.0', {
+        'source_tmpl': '%(name)s-%(version)s-py3-none-any.whl',
+        'unpack_sources': False,
+        'checksums': ['ad5e8c9e8aa8f4596e5b006311a08dfeb3e10742481fcd4d75d8504a51ddaa95'],
+    }),
+    ('ebrains_drive', '0.9.0', {  # wheel because of https://github.com/HumanBrainProject/ebrains-storage/issues/33
+        'source_tmpl': '%(name)s-%(version)s-py3-none-any.whl',
+        'unpack_sources': False,
+        'checksums': ['94f72534572f4750e3c8c6b03d45d638c0a2d1369b60dc68e390852afc34d806'],
+    }),
+    ('tvb_ext_bucket', '%(version)s', {
+        'checksums': ['d5bf3a68e34befccc533634a9bf77520c22728df65d64dbc36024092fac3e6c3'],
+    }),
+]
+
+modextrapaths = {'EB_ENV_JUPYTER_ROOT': ''}
+
+moduleclass = 'tools'

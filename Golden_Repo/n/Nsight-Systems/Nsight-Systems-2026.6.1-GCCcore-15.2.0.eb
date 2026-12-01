@@ -1,0 +1,56 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'Binary'
+
+name = 'Nsight-Systems'
+version = '2026.6.1'
+local_version_major_minor = '2026.6'
+
+homepage = 'https://developer.nvidia.com/nsight-systems'
+description = """NVIDIA® Nsight™ Systems is a system-wide performance analysis tool designed to visualize an
+application’s algorithm, help you select the largest opportunities to optimize, and tune to scale efficiently across
+any quantity of CPUs and GPUs in your computer; from laptops to DGX servers."""
+
+# GCCcore toolchain is not strictly necessary, but used to bring it to same level as Nsight Compute
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+
+local_nsight_systems_arch = 'sbsa-' if ARCH == 'aarch64' else ''
+sources = [{
+    'filename': 'NsightSystems-linux-%spublic-%%(version)s.218-39266636.run' % local_nsight_systems_arch,
+    'extract_cmd': '/bin/sh %s'
+}]
+checksums = [{
+    'NsightSystems-linux-public-%(version)s.218-39266636.run':
+        '2536a34c3f68679691927142f2017534586c39a7e1dc90b515f201ed843ae9fc',
+    'NsightSystems-linux-sbsa-public-%(version)s.218-39266636.run':
+        'cd1236484c37f351014f00e4c847e27f5c743527d83bc812f583f7edc96955c0',
+}]
+
+download_instructions = f"""
+{name} requires manual download from
+https://developer.nvidia.com/downloads/assets/tools/secure/nsight-systems/\
+{local_version_major_minor.replace('.', '_')}/{sources[0]['filename']}
+"""
+
+dependencies = [
+    ('X11', '20260518')
+]
+
+extract_sources = True
+unpack_options = '--accept --nochown --noexec --nox11 --target %(builddir)s'
+
+install_cmd = 'cp -r %(builddir)s/pkg/* %(installdir)s/ '
+
+local_target_arch_suffix = 'sbsa-armv8' if ARCH == 'aarch64' else 'x64' if ARCH == 'x86_64' else 'unknown'
+local_host_arch_suffix = 'armv8' if ARCH == 'aarch64' else 'x64' if ARCH == 'x86_64' else 'unknown'
+
+sanity_check_paths = {
+    'files': ['bin/nsys', 'bin/nsys-ui'],
+    'dirs': ['target-linux-%s' % local_target_arch_suffix, 'host-linux-%s' % local_host_arch_suffix]
+}
+
+modextravars = {
+    'NSIGHT_DOC': '%(installdir)s/documentation/nsys-exporter',
+    'NVCOMPILER_NSIGHT_SYSTEMS_HOME': '%(installdir)s/bin',
+}
+
+moduleclass = 'tools'

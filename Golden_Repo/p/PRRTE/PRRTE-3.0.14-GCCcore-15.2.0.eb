@@ -2,7 +2,7 @@
 easyblock = 'ConfigureMake'
 
 name = 'PRRTE'
-version = '4.1.0'
+version = '3.0.14'
 
 homepage = 'https://docs.prrte.org/'
 description = """PRRTE is the PMIx Reference RunTime Environment"""
@@ -12,7 +12,7 @@ toolchainopts = {'pic': True}
 
 source_urls = ['https://github.com/openpmix/prrte/releases/download/v%(version)s']
 sources = ['%(namelower)s-%(version)s.tar.bz2']
-checksums = ['285ad62b670075708b9fcfe14c54baa599733bc274d10502a82e8eebba0b7c70']
+checksums = ['c3d8e8f79d7498dd18bb0e3fd5a2b761922c3e1e67b94a23d3ae6c4b6f8e8d0e']
 
 builddependencies = [
     ('binutils', '2.45'),
@@ -22,7 +22,7 @@ builddependencies = [
 dependencies = [
     ('libevent', '2.1.12'),
     ('hwloc', '2.13.0'),
-    ('PMIx', '6.1.0'),
+    ('PMIx', '5.0.11'),
 ]
 
 configopts = ' --with-libevent=$EBROOTLIBEVENT'

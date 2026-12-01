@@ -1,0 +1,81 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+# Copyright:: 2024 Juelich Supercomputing Centre, Forschungszentrum Juelich
+# Authors::   Alexandre Strube <a.strube@fz-juelich.de>
+# License::   MIT/GPL
+
+easyblock = 'ConfigureMake'
+
+name = 'HDF5-plugins'
+version = '2.2.0'
+
+homepage = 'https://portal.hdfgroup.org/display/support'
+description = """HDF5 is a data model, library, and file format
+ for storing and managing data. It supports an unlimited variety
+ of datatypes, and is designed for flexible and efficient I/O and
+ for high volume and complex data."""
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+toolchainopts = {'pic': True}
+
+source_urls = [
+    'https://github.com/HDFGroup/hdf5_plugins/archive/refs/tags/']
+sources = ['%(version)s.tar.gz']
+patches = [
+    'HDF5-plugins-configure-blosc.patch',
+    'HDF5-plugins-blosc.patch',
+    'HDF5-plugins-2.2.1_BLOSC.patch',
+]
+checksums = [
+    {'2.2.0.tar.gz': '5c382df0a4d2874b29673cb0c6a36a62bc609e9fbd7c78941d7a7d117f8134fd'},
+    {'HDF5-plugins-configure-blosc.patch': 'fc453ce9f66f81b79de867ff020ca975c957301ffc14c64ff64b5326f8512bbf'},
+    {'HDF5-plugins-blosc.patch': '051d6a35538c305251d2137c18530eee574a9ec05217167745083692b41bd930'},
+    {'HDF5-plugins-2.2.1_BLOSC.patch': 'f89ff577434e6b93f865f603c0931b6770e4d5ea1dae07f97bfdd148cf490183'},
+]
+
+builddependencies = [
+    ('binutils', '2.45'),
+    ('Automake', '1.18.1'),
+    ('Autotools', '20250626'),
+    ('CMake', '4.2.1'),
+    ('libtool', '2.5.4'),
+]
+
+dependencies = [
+    ('HDF5', version),
+    ('libjpeg-turbo', '3.1.4.1'),
+    ('bzip2', '1.0.8'),
+    ('lz4', '1.10.0'),
+    ('Blosc', '1.21.6'),
+    ('Blosc2', '3.1.2'),
+]
+
+local_generate_configure_file = 'libtoolize && aclocal && autoreconf \
+   --install && autoupdate && autoconf  && automake --add-missing'
+local_build_commands = ''
+# For some weird reason half of the plugins use HDF5_PLUGIN_DIR (--with-hdf5-plugin-dir) and the other half
+# use HDF5_PLUGIN_PATH (-with-hdf5-plugin-path).
+for local_dir in ['BZIP2', 'LZ4', 'JPEG', 'BLOSC', 'BLOSC2']:
+    local_build_commands += \
+        f'export HDF5_PLUGIN_DIR=%(installdir)s/lib/plugin && cd {local_dir} \
+        && {local_generate_configure_file} && cd .. && '
+
+configure_cmd = local_build_commands + \
+    f'{local_generate_configure_file} && ./configure --with-hdf5=$EBROOTHDF5 \
+        --with-jpeglib=$EBROOTLIBJPEGMINTURBO \
+        --with-bzip2=$EBROOTBZIP2 \
+        --with-lz4=$EBROOTLZ4 \
+        --with-blosc=$EBROOTBLOSC \
+        --with-blosc2=$EBROOTBLOSC2 \
+        --disable-lzf \
+        --with-hdf5-plugin-path=%(installdir)s/lib/plugin'
+
+sanity_check_paths = {
+    'files': ['lib/plugin/libh5jpeg.so',
+              'lib/plugin/libh5lz4.so',
+              'lib/plugin/libh5bz2.so',
+              'lib/plugin/libh5blosc.so',
+              'lib/plugin/libh5blosc2.so'],
+    'dirs': ['lib'],
+}
+
+moduleclass = 'data'

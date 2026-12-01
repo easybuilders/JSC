@@ -61,7 +61,7 @@ VETOED_INSTALLATIONS = {
     ],
     'juwels': [
         'BullMPI', 'BullMPI-settings',
-        'NVPL', 'CUDA',
+        'NVPL',
     ],
     'jureca_arm': [
         'Advisor', 'AOCC', 'AOCL-BLAS', 'AMD-uProf',
@@ -87,6 +87,10 @@ VETOED_INSTALLATIONS = {
         'BullMPI', 'BullMPI-settings',
         'VTune', 'intel-XED', 'intel-mbuild',
     ],
+    'jupiter_zen5': [
+        'BullMPI', 'BullMPI-settings',
+        'NVPL',
+    ],
     'jedi': [
         'Advisor', 'AOCC', 'AOCL-BLAS', 'AMD-uProf',
         'Intel', 'intel-compilers', 'imkl',
@@ -105,7 +109,7 @@ VETOED_INSTALLATIONS = {
         'pscom', 'NVPL',
     ],
     'jureca_mi200': [
-        'CUDA', 'nvidia-driver',
+        'nvidia-driver',
         'impi', 'impi-settings',
         'BullMPI', 'BullMPI-settings',
         'NVPL',
@@ -121,17 +125,8 @@ VETOED_INSTALLATIONS = {
     'jusuf': [
         'impi', 'impi-settings',
         'BullMPI', 'BullMPI-settings',
-        'NVPL', 'CUDA',
+        'NVPL', 'CuPy',
     ],
-    'hdfml': [
-        'BullMPI', 'BullMPI-settings',
-        'NVPL',
-    ],
-    'deep': [
-        'BullMPI', 'BullMPI-settings',
-        'NVPL', 'CUDA',
-    ],
-    'hdfcloud': ['NVPL'],
     'jsccloud': [
         'BullMPI', 'BullMPI-settings',
         'NVPL'
@@ -184,7 +179,7 @@ def ci_installation_vetoer(ec):
         ("GCC", "15.2.0"),
         ("llvm-compilers", "21.1.8"),
         ("intel-compilers", "2026.1.0"),
-        ("nvidia-compilers", "26.9"),
+        ("nvidia-compilers", "26.9-CUDA-13"),
         ("gcccoreflexiblas", "15.2.0-3.5.0"),
         ("system", "system"),
     }
@@ -212,13 +207,24 @@ def ci_installation_vetoer(ec):
     )
 
 
+def get_system_name():
+    "Determine the name of the system (respecting the CPU architecture on Jupiter)"
+    system_name = os.getenv('LMOD_SYSTEM_NAME')
+    if system_name is not None:
+        return system_name
+    with open('/etc/FZJ/systemname') as sn:
+        system_name = sn.read().strip()
+    if system_name == 'jupiter':
+        with open('/etc/FZJ/architecture') as af:
+            architecture = af.read().strip()
+        if architecture == 'x86_64':
+            system_name = 'jupiter_zen5'
+    return system_name
+
 def installation_vetoer(ec):
     "Check whether this package is NOT supposed to be installed in this system, and abort if necessary"
     name = ec['name']
-    system_name = os.getenv('LMOD_SYSTEM_NAME')
-    if system_name is None:
-        with open('/etc/FZJ/systemname') as sn:
-            system_name = sn.read().strip()
+    system_name = get_system_name()
     if name in VETOED_INSTALLATIONS[system_name]:
         print_warning(
             "\nYou are attempting to install software that should not be installed in this system.\n"
@@ -396,10 +402,7 @@ def parse_hook(ec, *args, **kwargs):
 
 def get_combined_tweakable_deps():
     # Read system_name
-    system_name = os.getenv('LMOD_SYSTEM_NAME')
-    if system_name is None:
-        with open('/etc/FZJ/systemname') as sn:
-            system_name = sn.read().strip()
+    system_name = get_system_name()
 
     # Combine global and system-specific dependencies
     combined_tweakable_deps = TWEAKABLE_DEPENDENCIES.copy()

@@ -1,0 +1,28 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonPackage'
+
+name = 'pretty-yaml'
+local_mod = 'pyaml'
+version = '26.7.0'
+
+homepage = 'https://github.com/mk-fg/pretty-yaml'
+description = """PyYAML-based python module to produce pretty and readable YAML-serialized data.
+This module is for serialization only, see ruamel.yaml module for literate YAML
+parsing (keeping track of comments, spacing, line/column numbers of values, etc)."""
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+
+source_urls = ['https://pypi.python.org/packages/source/p/%s/' % local_mod]
+sources = ['%s-%%(version)s.tar.gz' % local_mod]
+checksums = ['11cda3a796efc6dbce0d56836be56cfd26289dad07bcd78e9904086729929c93']
+
+builddependencies = [('binutils', '2.45')]
+
+dependencies = [
+    ('Python', '3.14.2'),
+    ('PyYAML', '6.0.3'),
+]
+
+options = {'modulename': local_mod}
+
+moduleclass = 'lib'

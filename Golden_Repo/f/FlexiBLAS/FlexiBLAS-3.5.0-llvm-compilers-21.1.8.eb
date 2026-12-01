@@ -18,7 +18,10 @@ builddependencies = [
     ('BLIS', '2.0'),
 ]
 if ARCH == 'x86_64':
-    builddependencies.append(('AOCL-BLAS', '5.2'))
+    builddependencies += [
+        ('AOCL-BLAS', '5.2'),
+        ('imkl', '2026.1.0', '', SYSTEM),
+    ]
 if ARCH == 'aarch64':
     builddependencies.append(('NVPL', '25.11', '', SYSTEM))
 

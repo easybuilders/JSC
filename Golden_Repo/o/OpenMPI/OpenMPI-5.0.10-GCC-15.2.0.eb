@@ -1,0 +1,60 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+name = 'OpenMPI'
+version = '5.0.10'
+
+homepage = 'https://www.open-mpi.org/'
+description = """The Open MPI Project is an open source MPI-3 implementation."""
+
+toolchain = {'name': 'GCC', 'version': '15.2.0'}
+
+source_urls = ['https://www.open-mpi.org/software/ompi/v%(version_major_minor)s/downloads']
+sources = [SOURCELOWER_TAR_BZ2]
+patches = [
+    'OpenMPI-5.0.3_disable_opal_path_nfs_test.patch',
+]
+checksums = [
+    {'openmpi-5.0.10.tar.bz2': '0acecc4fc218e5debdbcb8a41d182c6b0f1d29393015ed763b2a91d5d7374cc6'},
+    {'OpenMPI-5.0.3_disable_opal_path_nfs_test.patch':
+     '75d4417e35252ea3a19b2792f1b06e9aeb408c253aa4921d77226d57b71dee45'},
+]
+
+builddependencies = [
+    ('pkgconf', '2.5.1'),
+    ('Perl', '5.42.0'),
+    ('Autotools', '20250626'),
+]
+
+dependencies = [
+    ('zlib', '2.3.2'),
+    ('hwloc', '2.13.0'),
+    ('libevent', '2.1.12'),
+    ('CUDA', '13', '', SYSTEM),
+    ('UCX', 'default'),
+    ('PMIx', '5.0.11'),
+    # ('PRRTE', '3.0.14'),
+    ('UCC', 'default'),
+]
+
+# Update configure to include changes from the "disable_opal_path_nfs_test" patch
+preconfigopts = './autogen.pl --force && '
+# Disable building Level Zero components of romio if system dependencies are picked up. Sources are not based on
+# recent Level Zero interface anyway, so there's a high chance that builds fail.
+# See https://github.com/open-mpi/ompi/issues/10235
+preconfigopts += 'sed -i "s/have_ze=yes/have_ze=no/" %(start_dir)s/3rd-party/romio341/mpl/configure && '
+
+configopts = '--without-psm2 '
+configopts += '--disable-oshmem '
+configopts += '--with-gpfs '
+
+# to enable SLURM integration (site-specific)
+configopts += '--with-slurm '
+
+# needed since otherwise the cuFreeMem test fails and support is not built
+configopts += '--with-cuda=$EBROOTCUDA --with-cuda-libdir=$EBROOTCUDA/stubs/lib64/ '
+
+configopts += '--without-prrte '
+
+# Do not pick up the system library automatically
+configopts += ' --without-xpmem'
+
+moduleclass = 'mpi'

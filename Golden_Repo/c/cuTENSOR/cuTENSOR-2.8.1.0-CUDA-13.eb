@@ -1,0 +1,39 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'Tarball'
+
+name = 'cuTENSOR'
+version = '2.8.1.0'
+versionsuffix = '-CUDA-%(cudaver)s'
+
+homepage = 'https://developer.nvidia.com/cutensor'
+description = """The cuTENSOR Library is a GPU-accelerated tensor linear algebra library providing tensor contraction,
+ reduction and elementwise operations."""
+
+toolchain = SYSTEM
+
+local_arch = {
+    'aarch64': 'sbsa'
+}
+source_urls = [
+    'https://developer.download.nvidia.com/compute/cutensor/redist/libcutensor/linux-%s/' % local_arch.get(ARCH, ARCH)
+]
+sources = ['libcutensor-linux-%s-%%(version)s_cuda13-archive.tar.xz' % local_arch.get(ARCH, ARCH)]
+
+checksums = [{
+    'libcutensor-linux-sbsa-%(version)s_cuda13-archive.tar.xz':
+        '55e85748c2046e06838a125bd9b311339752afd0dfb73906e34f12397aceb475',
+    'libcutensor-linux-x86_64-%(version)s_cuda13-archive.tar.xz':
+        '03051950d98911ce21d977fd7ef697b6ff963b885df8844a326e25b9d400ae7a',
+}]
+
+
+dependencies = [('CUDA', '13')]
+
+sanity_check_paths = {
+    'files': ['include/cutensor.h', 'include/cutensor/types.h',
+              'lib/libcutensor.%s' % (SHLIB_EXT),
+              'lib/libcutensor_static.a'],
+    'dirs': [],
+}
+
+moduleclass = 'lib'

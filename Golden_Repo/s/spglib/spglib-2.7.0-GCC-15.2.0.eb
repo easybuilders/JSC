@@ -1,0 +1,46 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+# with thanks to akesandgren for the easyconfig for 2022a
+# updated for 2022b by BEAR Software team at University of Birmingham
+# update to v2.5.0 for GCC/12.3.0 by Pavel Tománek (Inuits)
+# added Fortran interface  v2.7.0 for GCC/15.2.0
+# removed google-test dependency
+
+easyblock = 'CMakeMake'
+
+name = 'spglib'
+version = '2.7.0'
+
+homepage = 'https://spglib.github.io/spglib/'
+description = """Spglib is a C library for finding and handling crystal symmetries.
+ This version also includes the Fortran interface."""
+
+toolchain = {'name': 'GCC', 'version': '15.2.0'}
+
+source_urls = ['https://github.com/spglib/spglib/archive']
+sources = ['v%(version)s.tar.gz']
+checksums = ['b22fc9abae9716c574fbc6d55cfc53ed654a714fccc5657a26ff5d18114bd8bd']
+
+builddependencies = [
+    ('binutils', '2.45'),
+    ('CMake', '4.2.1'),
+]
+
+configopts = '-DSPGLIB_SHARED_LIBS=ON -DSPGLIB_WITH_Fortran=ON  -DSPGLIB_USE_OMP=ON -DSPGLIB_WITH_TESTS=OFF '
+
+
+postinstallcmds = [
+    "cd %(installdir)s/include && mkdir spglib && ln -s ../spglib.h spglib/ ",
+    "cd %(installdir)s/include && ln -s Spglib_Fortran/GNU-15.2.0/spglib_f08.mod spglib_f08.mod ",
+]
+
+sanity_check_paths = {
+    'files': [
+        'include/spglib.h',
+        'include/Spglib_Fortran/GNU-15.2.0/spglib_f08.mod',
+        'lib/libsymspg.%s' % SHLIB_EXT,
+        'lib/libspglib_f08.%s' % SHLIB_EXT
+    ],
+    'dirs': [],
+}
+
+moduleclass = 'chem'

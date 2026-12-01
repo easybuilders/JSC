@@ -1,0 +1,54 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+name = 'netCDF'
+version = '4.10.1'
+
+homepage = 'https://www.unidata.ucar.edu/software/netcdf/'
+description = """NetCDF (network Common Data Form) is a set of software libraries
+ and machine-independent data formats that support the creation, access, and sharing of array-oriented
+ scientific data."""
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+toolchainopts = {'pic': True}
+
+source_urls = ['https://github.com/Unidata/%(namelower)s-c/archive/']
+sources = ['v%(version)s.tar.gz']
+checksums = ['33c27231c478c3b35da7c7758fbdd02da1fe407abcb16ddfe195f69d164f930d']
+
+# patches = ['%(name)s-%(version_major_minor)s.0_skip-nasa-test.patch']
+
+builddependencies = [
+    ('Autotools', '20250626'),
+    ('binutils', '2.45'),
+    ('CMake', '4.2.1'),
+    ('Doxygen', '1.17.0'),
+]
+dependencies = [
+    ('cURL', '8.17.0'),
+    ('HDF5', '2.2.0'),
+    ('HDF5-plugins', '2.2.0'),
+    ('libxml2', '2.15.1'),
+    ('Szip', '2.1.1'),
+    ('zstd', '1.5.7'),
+]
+
+# make sure both static and shared libs are built
+# and disable "remote" tests that access a unreliable external test server over internet
+# enable nczarr
+# specify directory for plugins
+configopts = [
+    "-DENABLE_NCZARR=ON -DPLUGIN_INSTALL_DIR='%(installdir)s/lib' \
+     -DENABLE_DAP_REMOTE_TESTS=OFF -DBUILD_SHARED_LIBS=OFF",
+    "-DENABLE_NCZARR=ON -DPLUGIN_INSTALL_DIR='%(installdir)s/lib' \
+     -DENABLE_DAP_REMOTE_TESTS=OFF -DBUILD_SHARED_LIBS=ON",
+]
+
+# set HDF5_PLUGIN_PATH to netCDF interface libraries
+modextravars = {
+    'HDF5_PLUGIN_PATH': '%(installdir)s/lib/',
+}
+
+# some tests try to start 16 MPI ranks, so we need to allow oversubscription to avoid failing tests
+pretestopts = "PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe "
+runtest = 'test'
+
+moduleclass = 'data'

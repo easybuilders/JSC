@@ -1,0 +1,29 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+name = 'netCDF-Fortran'
+version = '4.6.4'
+
+homepage = 'https://www.unidata.ucar.edu/software/netcdf/'
+description = """NetCDF (network Common Data Form) is a set of software libraries
+ and machine-independent data formats that support the creation, access, and sharing of array-oriented
+ scientific data."""
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+toolchainopts = {'pic': True}
+
+source_urls = ['https://github.com/Unidata/%(namelower)s/archive/']
+sources = ['v%(version)s.tar.gz']
+checksums = ['fc8df99e78cd2aa5ea7b312bce5307b1bea73a118d4860b3b4358971ec376c54']
+
+builddependencies = [
+    ('M4', '1.4.20'),
+    ('binutils', '2.45'),
+]
+dependencies = [
+    ('netCDF', '4.10.1'),
+    ('bzip2', '1.0.8'),
+]
+
+# (too) parallel build fails, but single-core build is fairly quick anyway (~1min)
+maxparallel = 1
+
+moduleclass = 'data'

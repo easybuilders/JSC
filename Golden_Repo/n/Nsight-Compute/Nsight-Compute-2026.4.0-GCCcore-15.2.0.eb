@@ -1,0 +1,53 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'Binary'
+
+name = 'Nsight-Compute'
+version = '2026.4.0'
+
+homepage = 'https://developer.nvidia.com/nsight-compute'
+description = 'NVIDIA Nsight Compute is an interactive kernel profiler for CUDA applications'
+
+# Match the 2027 X11 toolchain and the release cycle of Nsight-Systems 2026.6.1.
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+
+local_archive_version = '2026.4.0.10'
+local_platform = 'linux-sbsa' if ARCH == 'aarch64' else 'linux-x86_64'
+source_urls = [
+    f'https://developer.download.nvidia.com/compute/cuda/redist/nsight_compute/{local_platform}/',
+]
+sources = [f'nsight_compute-{local_platform}-{local_archive_version}-archive.tar.xz']
+# NVIDIA's CUDA 13.5.0 redistribution manifest supplies these architecture-specific checksums.
+checksums = [{
+    'nsight_compute-linux-x86_64-2026.4.0.10-archive.tar.xz':
+        '927ad81784fc73ff266f6b910995369637a795aad4e3e9312941239b37c9caa7',
+    'nsight_compute-linux-sbsa-2026.4.0.10-archive.tar.xz':
+        '2acdb1e2bed81627cf60c949a1e8a3217d2a665604502e1ec8ac599c0a3ab0d7',
+}]
+
+dependencies = [
+    ('X11', '20260518'),
+]
+
+extract_sources = True
+
+install_cmd = (
+    'cp -r %(start_dir)s/. %(installdir)s/ && '
+    'chmod -R a+rX %(installdir)s'
+)
+
+# Retain the shared-installation permissions fix from the 2026 recipe.
+postinstallcmds = [
+    'find %(installdir)s -type f -and -executable -and ! -name "lib*" -exec chmod go+x {} \\;',
+]
+
+sanity_check_paths = {
+    'files': ['ncu-ui', 'ncu'],
+    'dirs': ['docs', 'extras', 'host', 'sections', 'target'],
+}
+sanity_check_commands = ['ncu --version', 'ncu --list-sections']
+
+modextravars = {
+    'NVCOMPILER_NSIGHT_COMPUTE_HOME': '%(installdir)s',
+}
+
+moduleclass = 'tools'

@@ -2,7 +2,7 @@
 easyblock = 'ConfigureMake'
 
 name = 'PMIx'
-version = '6.1.0'
+version = '5.0.11'
 
 homepage = 'https://pmix.org/'
 description = """Process Management for Exascale Environments
@@ -22,7 +22,7 @@ toolchainopts = {'pic': True}
 
 source_urls = ['https://github.com/openpmix/openpmix/releases/download/v%(version)s']
 sources = ['%(namelower)s-%(version)s.tar.bz2']
-checksums = ['bb9021c8e100a376f5070ecca727f83a29b5f652dfe381793b88daa79a3b98a2']
+checksums = ['e10baa9821882140ebd134051702d65b1561fe91954d3978f7ea2c4e4cd36e7f']
 
 builddependencies = [
     ('binutils', '2.45'),

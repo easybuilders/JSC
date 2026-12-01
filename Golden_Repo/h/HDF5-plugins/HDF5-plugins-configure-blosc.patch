@@ -1,0 +1,15 @@
+Comment in BLOSC and BLOSC2 to build HDF5-plugins with BLOSC
+
+--- hdf5_plugins-2.2.0/configure.ac.orig	2026-09-16 14:58:59.050884882 +0200
++++ hdf5_plugins-2.2.0/configure.ac	2026-09-16 14:59:33.421594771 +0200
+@@ -75,8 +75,8 @@
+ if test "x$enable_lzf" = xyes; then
+    AC_CONFIG_SUBDIRS([LZF])
+ fi
+-#AC_CONFIG_SUBDIRS([BLOSC])
+-#AC_CONFIG_SUBDIRS([BLOSC2])
++AC_CONFIG_SUBDIRS([BLOSC])
++AC_CONFIG_SUBDIRS([BLOSC2])
+ 
+ # These files will be created when the configure script is run.
+ AC_CONFIG_FILES([Makefile

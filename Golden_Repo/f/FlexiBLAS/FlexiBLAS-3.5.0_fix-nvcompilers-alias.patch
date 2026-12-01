@@ -1,0 +1,209 @@
+Workaround NVHPC internal compiler error caused by alias-of-alias declarations
+
+NVC++ 26.5/26.9 abort while compiling the alternative-name ("gemmtr" ->
+"gemmt") wrappers with
+
+  NVC++-S-0000-Internal compiler error. symbol not found in func_refsym 0
+  NVC++-S-0000-Internal compiler error. BAD sptr in func_refsym 0
+
+The declarations in the "Alternative function name" blocks use
+__attribute__((alias(...))) on symbols that are themselves aliases
+(e.g. flexiblas_real_cgemmt -> flexiblas_real_cgemmtr ->
+flexiblas_real_cgemmtr_), which triggers the compiler bug.  All other
+aliases (target = plain function) compile fine.
+
+As suggested by NVIDIA, do not use alias attributes with the NVIDIA
+compilers (__NVCOMPILER): the "#ifndef __APPLE__" guards in the
+"Alternative function name" blocks are extended so that NVHPC picks up the
+existing forwarding-function fallback that is already used on macOS.
+All other compilers keep the alias-based implementation unchanged.
+
+The NVHPC bug is tracked by NVIDIA (high priority); this workaround can be
+dropped once fixed NVHPC releases are in use.
+
+--- src/wrapper_blas_intel.c.orig
++++ src/wrapper_blas_intel.c
+@@ -931,7 +931,7 @@
+ #endif
+ #endif
+ /* Alternative function name for cgemmtr -- cgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(cgemmt,CGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_float *alpha, blas_complex_float *a, blasint *lda, blas_complex_float *b, blasint *ldb, blas_complex_float *beta, blas_complex_float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(cgemmtr,CGEMMTR)))));
+ void FC_GLOBAL2(cgemmt,CGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_float *alpha, blas_complex_float *a, blasint *lda, blas_complex_float *b, blasint *ldb, blas_complex_float *beta, blas_complex_float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(cgemmtr,CGEMMTR)))));
+ void FC_GLOBAL3(cgemmt,CGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_float *alpha, blas_complex_float *a, blasint *lda, blas_complex_float *b, blasint *ldb, blas_complex_float *beta, blas_complex_float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(cgemmtr,CGEMMTR)))));
+@@ -951,7 +951,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_cgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_cgemmtr")));
+ void flexiblas_real_cgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_cgemmtr")));
+ void flexiblas_chain_cgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_cgemmtr")));
+@@ -4630,7 +4630,7 @@
+ #endif
+ #endif
+ /* Alternative function name for dgemmtr -- dgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(dgemmt,DGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, double *alpha, double *a, blasint *lda, double *b, blasint *ldb, double *beta, double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(dgemmtr,DGEMMTR)))));
+ void FC_GLOBAL2(dgemmt,DGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, double *alpha, double *a, blasint *lda, double *b, blasint *ldb, double *beta, double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(dgemmtr,DGEMMTR)))));
+ void FC_GLOBAL3(dgemmt,DGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, double *alpha, double *a, blasint *lda, double *b, blasint *ldb, double *beta, double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(dgemmtr,DGEMMTR)))));
+@@ -4650,7 +4650,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_dgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_dgemmtr")));
+ void flexiblas_real_dgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_dgemmtr")));
+ void flexiblas_chain_dgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_dgemmtr")));
+@@ -9260,7 +9260,7 @@
+ #endif
+ #endif
+ /* Alternative function name for sgemmtr -- sgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(sgemmt,SGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, float *alpha, float *a, blasint *lda, float *b, blasint *ldb, float *beta, float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(sgemmtr,SGEMMTR)))));
+ void FC_GLOBAL2(sgemmt,SGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, float *alpha, float *a, blasint *lda, float *b, blasint *ldb, float *beta, float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(sgemmtr,SGEMMTR)))));
+ void FC_GLOBAL3(sgemmt,SGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, float *alpha, float *a, blasint *lda, float *b, blasint *ldb, float *beta, float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(sgemmtr,SGEMMTR)))));
+@@ -9280,7 +9280,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_sgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_sgemmtr")));
+ void flexiblas_real_sgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_sgemmtr")));
+ void flexiblas_chain_sgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_sgemmtr")));
+@@ -13064,7 +13064,7 @@
+ #endif
+ #endif
+ /* Alternative function name for zgemmtr -- zgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(zgemmt,ZGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_double *alpha, blas_complex_double *a, blasint *lda, blas_complex_double *b, blasint *ldb, blas_complex_double *beta, blas_complex_double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(zgemmtr,ZGEMMTR)))));
+ void FC_GLOBAL2(zgemmt,ZGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_double *alpha, blas_complex_double *a, blasint *lda, blas_complex_double *b, blasint *ldb, blas_complex_double *beta, blas_complex_double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(zgemmtr,ZGEMMTR)))));
+ void FC_GLOBAL3(zgemmt,ZGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_double *alpha, blas_complex_double *a, blasint *lda, blas_complex_double *b, blasint *ldb, blas_complex_double *beta, blas_complex_double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(zgemmtr,ZGEMMTR)))));
+@@ -13084,7 +13084,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_zgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_zgemmtr")));
+ void flexiblas_real_zgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_zgemmtr")));
+ void flexiblas_chain_zgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_zgemmtr")));
+--- src/wrapper_blas_gnu.c.orig
++++ src/wrapper_blas_gnu.c
+@@ -931,7 +931,7 @@
+ #endif
+ #endif
+ /* Alternative function name for cgemmtr -- cgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(cgemmt,CGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_float *alpha, blas_complex_float *a, blasint *lda, blas_complex_float *b, blasint *ldb, blas_complex_float *beta, blas_complex_float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(cgemmtr,CGEMMTR)))));
+ void FC_GLOBAL2(cgemmt,CGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_float *alpha, blas_complex_float *a, blasint *lda, blas_complex_float *b, blasint *ldb, blas_complex_float *beta, blas_complex_float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(cgemmtr,CGEMMTR)))));
+ void FC_GLOBAL3(cgemmt,CGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_float *alpha, blas_complex_float *a, blasint *lda, blas_complex_float *b, blasint *ldb, blas_complex_float *beta, blas_complex_float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(cgemmtr,CGEMMTR)))));
+@@ -951,7 +951,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_cgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_cgemmtr")));
+ void flexiblas_real_cgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_cgemmtr")));
+ void flexiblas_chain_cgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_cgemmtr")));
+@@ -4630,7 +4630,7 @@
+ #endif
+ #endif
+ /* Alternative function name for dgemmtr -- dgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(dgemmt,DGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, double *alpha, double *a, blasint *lda, double *b, blasint *ldb, double *beta, double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(dgemmtr,DGEMMTR)))));
+ void FC_GLOBAL2(dgemmt,DGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, double *alpha, double *a, blasint *lda, double *b, blasint *ldb, double *beta, double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(dgemmtr,DGEMMTR)))));
+ void FC_GLOBAL3(dgemmt,DGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, double *alpha, double *a, blasint *lda, double *b, blasint *ldb, double *beta, double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(dgemmtr,DGEMMTR)))));
+@@ -4650,7 +4650,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_dgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_dgemmtr")));
+ void flexiblas_real_dgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_dgemmtr")));
+ void flexiblas_chain_dgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_dgemmtr")));
+@@ -9260,7 +9260,7 @@
+ #endif
+ #endif
+ /* Alternative function name for sgemmtr -- sgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(sgemmt,SGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, float *alpha, float *a, blasint *lda, float *b, blasint *ldb, float *beta, float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(sgemmtr,SGEMMTR)))));
+ void FC_GLOBAL2(sgemmt,SGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, float *alpha, float *a, blasint *lda, float *b, blasint *ldb, float *beta, float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(sgemmtr,SGEMMTR)))));
+ void FC_GLOBAL3(sgemmt,SGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, float *alpha, float *a, blasint *lda, float *b, blasint *ldb, float *beta, float *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(sgemmtr,SGEMMTR)))));
+@@ -9280,7 +9280,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_sgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_sgemmtr")));
+ void flexiblas_real_sgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_sgemmtr")));
+ void flexiblas_chain_sgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_sgemmtr")));
+@@ -13064,7 +13064,7 @@
+ #endif
+ #endif
+ /* Alternative function name for zgemmtr -- zgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void FC_GLOBAL(zgemmt,ZGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_double *alpha, blas_complex_double *a, blasint *lda, blas_complex_double *b, blasint *ldb, blas_complex_double *beta, blas_complex_double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(zgemmtr,ZGEMMTR)))));
+ void FC_GLOBAL2(zgemmt,ZGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_double *alpha, blas_complex_double *a, blasint *lda, blas_complex_double *b, blasint *ldb, blas_complex_double *beta, blas_complex_double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(zgemmtr,ZGEMMTR)))));
+ void FC_GLOBAL3(zgemmt,ZGEMMT)(char *uplo, char *transa, char *transb, blasint *n, blasint *k, blas_complex_double *alpha, blas_complex_double *a, blasint *lda, blas_complex_double *b, blasint *ldb, blas_complex_double *beta, blas_complex_double *c, blasint *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias(MTS(FC_GLOBAL(zgemmtr,ZGEMMTR)))));
+@@ -13084,7 +13084,7 @@
+ #endif
+ 
+ #ifdef FLEXIBLAS_HOOK_API
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void flexiblas_real_zgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_zgemmtr")));
+ void flexiblas_real_zgemmt_(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_real_zgemmtr")));
+ void flexiblas_chain_zgemmt(void *uplo, void *transa, void *transb, void *n, void *k, void *alpha, void *a, void *lda, void *b, void *ldb, void *beta, void *c, void *ldc, flexiblas_fortran_charlen_t uplo_len, flexiblas_fortran_charlen_t transa_len, flexiblas_fortran_charlen_t transb_len) __attribute__((alias("flexiblas_chain_zgemmtr")));
+--- src/wrapper_cblas.c.orig
++++ src/wrapper_cblas.c
+@@ -561,7 +561,7 @@
+ 
+ #endif
+ /* Alternative function name for cblas_cgemmtr -- cblas_cgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void cblas_cgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const void *alpha, const void *A, const CBLAS_INT lda, const void *B, const CBLAS_INT ldb, const void *beta, void *C, const CBLAS_INT ldc) __attribute__((alias(MTS(cblas_cgemmtr))));
+ #else
+ void cblas_cgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const void *alpha, const void *A, const CBLAS_INT lda, const void *B, const CBLAS_INT ldb, const void *beta, void *C, const CBLAS_INT ldc) 
+@@ -2886,7 +2886,7 @@
+ 
+ #endif
+ /* Alternative function name for cblas_dgemmtr -- cblas_dgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void cblas_dgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const double alpha, const double *A, const CBLAS_INT lda, const double *B, const CBLAS_INT ldb, const double beta, double *C, const CBLAS_INT ldc) __attribute__((alias(MTS(cblas_dgemmtr))));
+ #else
+ void cblas_dgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const double alpha, const double *A, const CBLAS_INT lda, const double *B, const CBLAS_INT ldb, const double beta, double *C, const CBLAS_INT ldc) 
+@@ -5642,7 +5642,7 @@
+ 
+ #endif
+ /* Alternative function name for cblas_sgemmtr -- cblas_sgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void cblas_sgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const float alpha, const float *A, const CBLAS_INT lda, const float *B, const CBLAS_INT ldb, const float beta, float *C, const CBLAS_INT ldc) __attribute__((alias(MTS(cblas_sgemmtr))));
+ #else
+ void cblas_sgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const float alpha, const float *A, const CBLAS_INT lda, const float *B, const CBLAS_INT ldb, const float beta, float *C, const CBLAS_INT ldc) 
+@@ -7970,7 +7970,7 @@
+ 
+ #endif
+ /* Alternative function name for cblas_zgemmtr -- cblas_zgemmt */
+-#ifndef __APPLE__
++#if !defined(__APPLE__) && !defined(__NVCOMPILER)
+ void cblas_zgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const void *alpha, const void *A, const CBLAS_INT lda, const void *B, const CBLAS_INT ldb, const void *beta, void *C, const CBLAS_INT ldc) __attribute__((alias(MTS(cblas_zgemmtr))));
+ #else
+ void cblas_zgemmt(CBLAS_LAYOUT layout, CBLAS_UPLO uplo, CBLAS_TRANSPOSE TransA, CBLAS_TRANSPOSE TransB, const CBLAS_INT N, const CBLAS_INT K, const void *alpha, const void *A, const CBLAS_INT lda, const void *B, const CBLAS_INT ldb, const void *beta, void *C, const CBLAS_INT ldc) 

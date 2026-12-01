@@ -1,0 +1,10 @@
+Comment in BLOSC and BLOSC2 to build HDF5-plugins with BLOSC.
+
+--- hdf5_plugins-2.2.0/Makefile.am.orig	2026-09-16 15:19:38.784270954 +0200
++++ hdf5_plugins-2.2.0/Makefile.am	2026-09-16 15:20:12.906053062 +0200
+@@ -28,4 +28,4 @@
+ endif
+ 
+ # Build the desired subdirectories.
+-SUBDIRS = libs $(BZIP2) $(LZ4) $(JPEG) $(LZF)
++SUBDIRS = libs $(BZIP2) $(LZ4) $(JPEG) $(LZF) BLOSC BLOSC2

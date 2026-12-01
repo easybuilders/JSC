@@ -1,0 +1,29 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+name = 'NCCL'
+version = 'default'
+local_realversion = '2.32.3'
+versionsuffix = '-CUDA-%(cudaver)s'
+
+homepage = 'https://developer.nvidia.com/nccl'
+description = f"""
+The NVIDIA Collective Communications Library (NCCL) implements multi-GPU and multi-node collective
+communication primitives that are performance optimized for NVIDIA GPUs.
+
+The real version of this package is {local_realversion}
+"""
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+
+github_account = 'NVIDIA'
+source_urls = [GITHUB_SOURCE]
+sources = [f'v{local_realversion}-1.tar.gz']
+checksums = ['29ac5f4c8c91c6d062eb5fead866efce46ce4b2ea29930caf70665581b868f9e']
+
+builddependencies = [('binutils', '2.45')]
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM),
+    ('UCX', 'default'),
+]
+
+moduleclass = 'lib'

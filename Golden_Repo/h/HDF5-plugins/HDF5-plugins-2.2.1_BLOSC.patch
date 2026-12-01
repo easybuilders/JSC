@@ -1,0 +1,13 @@
+Fix data type.
+
+--- hdf5_plugins-2.2.0/BLOSC/src/H5Zblosc.c.orig	2026-09-16 15:30:28.851627000 +0200
++++ hdf5_plugins-2.2.0/BLOSC/src/H5Zblosc.c	2026-09-16 15:34:09.709648123 +0200
+@@ -250,7 +250,7 @@
+     int    doshuffle = 1; /* Shuffle default */
+     int    compcode;      /* Blosc compressor */
+     int    code;
+-    char  *compname = "zstd"; /* The compressor by default */
++    const char  *compname = "zstd"; /* The compressor by default */
+     char  *complist;
+     char   errmsg[256];
+ 

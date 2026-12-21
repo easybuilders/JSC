@@ -1,0 +1,50 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+name = 'psmpi'
+version = '5.14.0-1'
+versionsuffix = '-mt'
+
+homepage = 'http://www.par-tec.com'
+description = """ParaStation MPI is an open source high-performance MPI implementation,
+based on MPICH. It provides extra low level communication libraries and integration with
+various batch systems for tighter process control.
+"""
+
+toolchain = {'name': 'llvm-compilers', 'version': '21.1.8'}
+
+source_urls = ['https://github.com/ParaStation/psmpi/archive/refs/tags/']
+sources = [VERSION_TAR_GZ]
+patches = ['%(name)s-%(version)s_fix-f08-mpix-procedure-usings.patch']
+checksums = [
+    {'5.14.0-1.tar.gz': '9813b9155b2ee539a7a2a5f73e36fd56ca203996c8e042537d0d86ab93f4dc6a'},
+    {'psmpi-5.14.0-1_fix-f08-mpix-procedure-usings.patch':
+     '73d056765adc95226d4791b4be1128b5e655a8549d9a6dd0710c14ba4869b374'},
+]
+
+builddependencies = [
+    ('Autotools', '20250626'),
+]
+
+dependencies = [
+    ('pscom', '6-default'),
+    # needed due to the inclusion of hwloc
+    ('libxml2', '2.15.1'),
+    # Including CUDA here to trigger the hook to add the gpu property, and because it is actually needed
+    ('CUDA', '13', '', SYSTEM),
+    ('UCX', 'default'),
+    ('PMIx', '5.0.11'),
+    ('UCC', 'default'),
+]
+
+unrecognized_configure_options = 'warn'
+
+preconfigopts = './autogen.sh && '
+
+mpich_opts = '--enable-static --with-file-system=ufs+gpfs --enable-romio'
+
+configopts = '--with-ucc=$EBROOTUCC --with-cuda-sm=%(cuda_int_comma_sep)s'
+
+threaded = True
+
+cuda = True
+
+moduleclass = 'mpi'

@@ -123,9 +123,10 @@ VETOED_INSTALLATIONS = {
         'NVPL',
     ],
     'jusuf': [
+        'flash-attn',  # FlashAttention-2 requires Ampere or newer; JUSUF has V100 (Volta).
         'impi', 'impi-settings',
         'BullMPI', 'BullMPI-settings',
-        'NVPL', 'CuPy',
+        'NVPL',
     ],
     'jsccloud': [
         'BullMPI', 'BullMPI-settings',

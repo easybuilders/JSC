@@ -1,0 +1,238 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'cuQuantum-Python'
+version = '26.09.0'
+
+# Removed versionsuffix and CUDA-1X in filename
+# since hook a CI grabs the correct CUDA per system
+
+homepage = 'https://docs.nvidia.com/cuda/cuquantum/'
+description = """NVIDIA cuQuantum SDK is a high-performance library
+for quantum information science and beyond.
+Currently its primary target is quantum circuit simulations and it consists
+of two major components:
+
+        cuStateVec: a high-performance library for state vector computations
+
+        cuTensorNet: a high-performance library for tensor network computations
+"""
+
+toolchain = {'name': 'gompi', 'version': '2026.1'}
+toolchainopts = {'pic': True}
+
+builddependencies = [
+    ('Cython', '3.2.4'),
+]
+
+dependencies = [
+    ('Python', '3.14.2'),
+    ('Python-bundle-PyPI', '2026.04'),
+    ('SciPy-bundle', '2026.05', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('CUDA', '13', '', SYSTEM),
+    ('cuQuantum', '26.09.0'),
+    ('CuPy', '14.2.0', '-CUDA-%(cudaver)s', ('foss', '2026.1')),
+]
+
+local_arch = {
+    'aarch64': 'aarch64',
+    'x86_64':  'x86_64'
+}
+
+local_arch_odds = {
+    'aarch64': '2014_aarch64.manylinux_2_17_aarch64',
+    'x86_64':  '2010_x86_64.manylinux_2_12_x86_64'
+}
+
+exts_list = [
+    ('cutensor_cu13', '2.8.1', {
+        # cutensornet-cu13 requires this .whl, loaded as dependency and doesn't fulfill requirement
+        'modulename': 'cutensor',
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['aarch64']:
+                'bc3a9a5182cfc58b8fdbf245045784bf134c5e039b948271df8e4299646cb46a',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['x86_64']:
+                '49a6e319c956c2b80e4322d43a9442d595deea176413cd2fa2d45967edea09c5',
+        }],
+    }),
+    ('custatevec_cu13', '1.15.0', {
+        'modulename': 'cuquantum.bindings.custatevec',
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['aarch64']:
+                '7cd11664cc2a469c69f5d7ff13d5ea1d336599731bd9fccd9dce93b2244482cf',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['x86_64']:
+                'b129d32ee3a0104ba1c3a70f934d143ed99003dd24997278bdd57729d338b028',
+        }],
+    }),
+    ('custabilizer_cu13', '0.5.0', {
+        'modulename': 'cuquantum.bindings.custabilizer',
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['aarch64']:
+                'c1a29ed723ef0b193af21817654e72572f106f9a48317bd2b164a2ce1d2865b7',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['x86_64']:
+                '1e7f7016dad0ef123da9a8d1d43e998ff9b8f69b802a4769a51daed089e37764',
+        }],
+    }),
+    ('cupauliprop_cu13', '0.5.0', {
+        'modulename': 'cuquantum.bindings.cupauliprop',
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['aarch64']:
+                'e20801276bb47f6bb0a7b93f29c1fea09a1777b3ba7a2aaa7952a30a296a9edb',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['x86_64']:
+                'dd83e8e97b3c5dbd5d54bacd0532cf65ef55f6634c2d08667384a61744d78b4f',
+        }],
+    }),
+    ('cutensornet_cu13', '2.14.0', {
+        'modulename': 'cuquantum.bindings.cutensornet',
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['aarch64']:
+                'c8a9da37a8d0ff44d649e334080c85fd2e18a615fd161d2bd81267489c2a9e38',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['x86_64']:
+                '3e84b020f203fedf7e3baff8c0a37ebcfd41afe211103f6c200c5bd6c6a34f24',
+        }],
+    }),
+    ('nvmath_python', '1.0.0', {
+        'modulename': 'cuquantum.densitymat',
+        'source_tmpl': '%%(name)s-%%(version)s-cp314-cp314-manylinux_2_28_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp314-cp314-manylinux_2_28_%s.whl'
+            % local_arch['aarch64']:
+                '7f78fb221df17fbb8e1303d536f5b945122c10febd74b37dea9cb8e44cc586a3',
+            '%%(name)s-%%(version)s-cp314-cp314-manylinux_2_28_%s.whl'
+            % local_arch['x86_64']:
+                'b6ebb9ae1a2d16dc0b7431d0e6c3c72aa7b11f3e3e83d4dc4f046b086fff8fb8',
+        }],
+    }),
+    ('cudensitymat_cu13', '0.7.0', {
+        'modulename': 'cuquantum.densitymat',
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['aarch64']:
+                '5c8b7e61ce6d53e362da11e5ae7bd1f89bd76828d728a8ae546042fdd461e31a',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.whl'
+            % local_arch['x86_64']:
+                '9f96810176f35a044f0f98586b43e63de4a8434651a9969ff43f8c0f38eaa86a',
+        }],
+    }),
+    ('cuquantum_python_cu13', '26.9.0', {
+        # from source cuquantum_python autodetects most recent CUDA (CUDA/13)
+        # calling cuquantum_python_cu13 and all its whls (it is a metapackage)
+        'modulename': 'cuquantum',
+        'source_tmpl': '%%(name)s-%%(version)s-cp314-cp314-manylinux2014_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-cp314-cp314-manylinux2014_%s.whl'
+            % local_arch['aarch64']:
+                'a9247ea002b132b3356627f624bad2e13a7f65d58a0bc3ad74a71b991db8fa9b',
+            '%%(name)s-%%(version)s-cp314-cp314-manylinux2014_%s.whl'
+            % local_arch['x86_64']:
+                'c1cffc39ae90ea172f479bf897c9c637c36236297c04be377ddc2233089bc9c5',
+        }],
+    }),
+    # Extra libs for modules that require cuQuantum-Python: (PennyLane, Pulser[torch]...)
+    # Warning: This stack is for compatibility with PyTorch==2.14.1 AND cuda-toolkit==13.0.3
+    ('nvidia_nvjitlink', '13.4.92', {
+        'modulename': False,
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux%s.whl' % local_arch_odds[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux%s.whl'
+            % local_arch_odds['aarch64']:
+                '25f74fad0d654271c921ac4dca614bd6258bc21791242fc7b2289dad7ae9c099',
+            '%%(name)s-%%(version)s-py3-none-manylinux%s.whl'
+            % local_arch_odds['x86_64']:
+                'e0391f24ed94ec879b84e3da4d4ec320c879aff681f2c7a638462f7199284323',
+        }],
+    }),
+    ('nvidia_cuda_nvrtc', '13.0.88', {
+        'modulename': False,
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux%s.whl' % local_arch_odds[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux%s.whl'
+            % local_arch_odds['aarch64']:
+                'd27f20a0ca67a4bb34268a5e951033496c5b74870b868bacd046b1b8e0c3267b',
+            '%%(name)s-%%(version)s-py3-none-manylinux%s.whl'
+            % local_arch_odds['x86_64']:
+                'ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575',
+        }],
+    }),
+    ('nvidia_cusparse', '12.6.3.3', {
+        'modulename': False,
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.manylinux_2_17_%s.whl'
+        % (local_arch[ARCH], local_arch[ARCH]),
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.manylinux_2_17_%s.whl'
+            % (local_arch['aarch64'], local_arch['aarch64']):
+                '80bcc4662f23f1054ee334a15c72b8940402975e0eab63178fc7e670aa59472c',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.manylinux_2_17_%s.whl'
+            % (local_arch['x86_64'], local_arch['x86_64']):
+                '2b3c89c88d01ee0e477cb7f82ef60a11a4bcd57b6b87c33f789350b59759360b',
+        }],
+    }),
+    ('nvidia_cublas', '13.1.1.3', {
+        'modulename': False,
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux_2_27_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux_2_27_%s.whl'
+            % local_arch['aarch64']:
+                'b7a210458267ac818974c53038fbec2e969d5c99f305ab15c72522fa9f001dd5',
+            '%%(name)s-%%(version)s-py3-none-manylinux_2_27_%s.whl'
+            % local_arch['x86_64']:
+                '37936a16db8fe4ac1f065c2139360608a543a09275cb1a1af612e08cfa065436',
+        }],
+    }),
+    ('nvidia_cusolver', '12.0.4.66', {
+        'modulename': False,
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux_2_27_%s.whl' % local_arch[ARCH],
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux_2_27_%s.whl'
+            % local_arch['aarch64']:
+                '02c2457eaa9e39de20f880f4bd8820e6a1cfb9f9a34f820eb12a155aa5bc92d2',
+            '%%(name)s-%%(version)s-py3-none-manylinux_2_27_%s.whl'
+            % local_arch['x86_64']:
+                '0a759da5dea5c0ea10fd307de75cdeb59e7ea4fcb8add0924859b944babf1112',
+        }],
+    }),
+    ('nvidia_cuda_runtime', '13.0.96', {
+        'modulename': False,
+        'source_tmpl': '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.manylinux_2_17_%s.whl'
+        % (local_arch[ARCH], local_arch[ARCH]),
+        'checksums': [{
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.manylinux_2_17_%s.whl'
+            % (local_arch['aarch64'], local_arch['aarch64']):
+                'ef9bcbe90493a2b9d810e43d249adb3d02e98dd30200d86607d8d02687c43f55',
+            '%%(name)s-%%(version)s-py3-none-manylinux2014_%s.manylinux_2_17_%s.whl'
+            % (local_arch['x86_64'], local_arch['x86_64']):
+                '7f82250d7782aa23b6cfe765ecc7db554bd3c2870c43f3d1821f1d18aebf0548',
+        }],
+    }),
+]
+
+# required to detect libnvrtc.so.12:
+modextrapaths = {
+    'LD_LIBRARY_PATH': 'lib/python%(pyshortver)s/site-packages/nvidia/cuda_nvrtc/lib',
+}
+
+# Modify cuquantum_python_cu13 constraint METADATA, cupy 14.2.0 dependency works with cuquantum.
+postinstallcmds = [
+    "sed -i "
+    "'s/^Requires-Dist: cupy-cuda13x.*/Requires-Dist: cupy>=13.0/' "
+    "%(installdir)s/lib/python%(pyshortver)s/site-packages/"
+    "cuquantum_python_cu13-26.9.0.dist-info/METADATA"
+]
+
+moduleclass = 'quantum'

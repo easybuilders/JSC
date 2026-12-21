@@ -1,0 +1,16 @@
+compile the sgemv_t kernel with -O1 to work around an internal compiler error
+in the NVHPC (nvc) 26.9 LLVM backend: the bundled 'opt' segfaults (signal 11)
+in the ipsccp/FunctionSpecializer pass (llvm::CodeMetrics::analyzeBasicBlock)
+on kernel/x86_64/sgemv_t_4.c when it is compiled with -O2 and -tp=host;
+the trailing -O1 overrides the earlier -O2 for this translation unit only
+--- OpenBLAS-0.3.32/kernel/Makefile.L2.orig	2026-03-23 23:53:57.000000000 +0100
++++ OpenBLAS-0.3.32/kernel/Makefile.L2	2026-11-27 19:35:44.841731200 +0100
+@@ -320,7 +320,7 @@
+ 	$(CC) -c $(CFLAGS) -UDOUBLE -UCOMPLEX  -UTRANS $< -o $@
+ 
+ $(KDIR)sgemv_t$(TSUFFIX).$(SUFFIX)  $(KDIR)sgemv_t$(TSUFFIX).$(PSUFFIX)  : $(KERNELDIR)/$(SGEMVTKERNEL) $(TOPDIR)/common.h $(GEMVDEP)
+-	$(CC) -c $(CFLAGS) -UDOUBLE -UCOMPLEX  -DTRANS  $< -o $@
++	$(CC) -c $(CFLAGS) -O1 -UDOUBLE -UCOMPLEX  -DTRANS  $< -o $@
+ endif
+ 
+ ifneq "$(or $(BUILD_DOUBLE),$(BUILD_COMPLEX16))" ""

@@ -1,0 +1,130 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'Cirq'
+version = '2026.10'
+local_commit = '501345094cb1c2a7eff4f7e83e0a3e303702a6bc'
+# Using local commit since latest stable Cirq release does not support
+# protobuf-python/7.35.0
+
+homepage = 'https://github.com/quantumlib/cirq'
+description = """A python framework for creating, editing,
+and invoking Noisy Intermediate Scale Quantum (NISQ) circuits."""
+
+toolchain = {'name': 'GCC', 'version': '15.2.0'}
+toolchainopts = {'pic': True}
+
+builddependencies = [
+    ('binutils', '2.45'),
+    ('poetry', '2.3.4'),
+    ('maturin', '1.13.1'),
+    ('hatchling', '1.29.0'),
+    ('Cython', '3.2.4'),
+    ('flit', '3.12.0'),
+]
+
+dependencies = [
+    ('Python', '3.14.2'),
+    ('Python-bundle-PyPI', '2026.04'),
+    ('SciPy-bundle', '2026.05', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('sympy', '1.14.0', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('matplotlib', '3.10.9', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('networkx', '3.6.1', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('tqdm', '4.67.3'),
+    ('ruamel.yaml', '0.19.1'),
+    ('typing-extensions', '4.15.0'),
+    ('protobuf-python', '7.35.0'),
+]
+
+exts_list = [
+    ('typedunits', '0.0.2', {
+        'modulename': 'tunits',
+        'source_tmpl': 'v%(version)s.tar.gz',
+        'patches': ['remove_cython_requirement.patch'],
+        'source_urls': ['https://github.com/quantumlib/TypedUnits/archive/'],
+        'checksums': [
+            {'v%(version)s.tar.gz':
+             '33b7f3644580dd82c5be0313cb76b64ca296e5c2d19a2b911df26a979d73fb08'},
+            {'remove_cython_requirement.patch':
+             'b38fc6d57fefb0cd71d54942b1a28a29c75ee9ac222f6ab3592724e6e1a0470b'},
+        ],
+    }),
+    ('pyasn1_modules', '0.4.2', {
+        'checksums': ['677091de870a80aae844b1ca6134f54652fa2c8c5a52aa396440ac3106e941e6'],
+    }),
+    ('proto_plus', '1.29.0', {
+        'modulename': 'proto',
+        'checksums': ['cfb4e62ad7e13dd18f346cabbda00cab39930d36a05791fd81ddb074d6ee884f'],
+    }),
+    ('opentelemetry_api', '1.45.1', {
+        'modulename': 'opentelemetry',
+        'checksums': ['aa38ed19bcc084ba42782a73255b3582283eced7ad6dddbd6695189e69adfb75'],
+    }),
+    ('grpcio', '1.84.0', {
+        'modulename': 'grpc',
+        'checksums': ['19aaf172fc2edbefccce3f6e92c5150975dbe56c45744e9e87cf72ebdf85bfbe'],
+    }),
+    ('googleapis_common_protos', '1.75.5', {
+        'modulename': 'google.api',
+        'checksums': ['c7a866fc34ed29a3b10af627a4b9b1dc2433313ca6e959f0ae4feb132047ed72'],
+    }),
+    ('duet', '0.2.9', {
+        'checksums': ['d6fa39582e6a3dce1096c47e5fbcbda648a633eed94a38943e68662afa2587f3'],
+    }),
+    ('grpcio_status', '1.84.0', {
+        'modulename': 'google.rpc',
+        'checksums': ['5caf28ba7184b81f618b5f7f094859fd2541bf429d2189bbbcd715c9c2cdcee2'],
+    }),
+    ('google_auth', '2.62.0', {
+        'modulename': 'google.auth',
+        'checksums': ['0bef0ce54bdf9ce226c5d66e4264413bd918141c31bbe49fb52eac882f513d69'],
+    }),
+    ('cirq_core', local_commit, {
+        'modulename': 'cirq',
+        'start_dir': 'cirq-core',
+        'source_tmpl': '%(version)s.tar.gz',
+        'source_urls': ['https://github.com/quantumlib/Cirq/archive/'],
+        'checksums': ['36183a6f162246a818ce939de841f949a1d673f68339dccd749dfac8df98b51b'],
+    }),
+    ('google_api_core', '2.42.0', {
+        'modulename': 'google.api_core',
+        'checksums': ['82cf5daa2ef1b456d4e29ff1de1a5c2995c7be3ccf4fc608184326e03390c1ee'],
+    }),
+    ('cirq_web', local_commit, {
+        'start_dir': 'cirq-web',
+        'source_tmpl': '%(version)s.tar.gz',
+        'source_urls': ['https://github.com/quantumlib/Cirq/archive/'],
+        'checksums': ['36183a6f162246a818ce939de841f949a1d673f68339dccd749dfac8df98b51b'],
+    }),
+    ('cirq_pasqal', local_commit, {
+        'start_dir': 'cirq-pasqal',
+        'source_tmpl': '%(version)s.tar.gz',
+        'source_urls': ['https://github.com/quantumlib/Cirq/archive/'],
+        'checksums': ['36183a6f162246a818ce939de841f949a1d673f68339dccd749dfac8df98b51b'],
+    }),
+    ('cirq_ionq', local_commit, {
+        'start_dir': 'cirq-ionq',
+        'source_tmpl': '%(version)s.tar.gz',
+        'source_urls': ['https://github.com/quantumlib/Cirq/archive/'],
+        'checksums': ['36183a6f162246a818ce939de841f949a1d673f68339dccd749dfac8df98b51b'],
+    }),
+    ('cirq_aqt', local_commit, {
+        'start_dir': 'cirq-aqt',
+        'source_tmpl': '%(version)s.tar.gz',
+        'source_urls': ['https://github.com/quantumlib/Cirq/archive/'],
+        'checksums': ['36183a6f162246a818ce939de841f949a1d673f68339dccd749dfac8df98b51b'],
+    }),
+    ('cirq_google', local_commit, {
+        'start_dir': 'cirq-google',
+        'source_tmpl': '%(version)s.tar.gz',
+        'source_urls': ['https://github.com/quantumlib/Cirq/archive/'],
+        'checksums': ['36183a6f162246a818ce939de841f949a1d673f68339dccd749dfac8df98b51b'],
+    }),
+    ('cirq', local_commit, {
+        'source_tmpl': '%(version)s.tar.gz',
+        'source_urls': ['https://github.com/quantumlib/Cirq/archive/'],
+        'checksums': ['36183a6f162246a818ce939de841f949a1d673f68339dccd749dfac8df98b51b'],
+    }),
+]
+
+moduleclass = 'quantum'

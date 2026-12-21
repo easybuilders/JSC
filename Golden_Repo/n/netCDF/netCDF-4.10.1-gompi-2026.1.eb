@@ -1,0 +1,68 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+name = 'netCDF'
+version = '4.10.1'
+
+homepage = 'https://www.unidata.ucar.edu/software/netcdf/'
+description = """NetCDF (network Common Data Form) is a set of software libraries
+ and machine-independent data formats that support the creation, access, and sharing of array-oriented
+ scientific data."""
+
+toolchain = {'name': 'gompi', 'version': '2026.1'}
+toolchainopts = {'pic': True, 'usempi': True}
+
+source_urls = ['https://github.com/Unidata/%(namelower)s-c/archive/']
+sources = [V_VERSION_TAR_GZ]
+checksums = [
+    {'v4.10.1.tar.gz': '33c27231c478c3b35da7c7758fbdd02da1fe407abcb16ddfe195f69d164f930d'},
+]
+
+builddependencies = [
+    ('Autotools', '20250626'),
+    ('CMake', '4.2.1'),
+    ('Doxygen', '1.17.0'),
+]
+dependencies = [
+    ('Blosc', '1.21.6'),
+    ('bzip2', '1.0.8'),
+    ('cURL', '8.17.0'),
+    ('HDF5', '2.2.0'),
+    ('HDF5-plugins', '2.2.0'),
+    ('libxml2', '2.15.1'),
+    ('PnetCDF', '1.15.1'),
+    ('Szip', '2.1.1'),
+    ('zstd', '1.5.7'),
+]
+
+# disable Szip, zlib parallel I/O tests, since these can hang on some systems, e.g. generoso
+# see: https://github.com/easybuilders/easybuild-easyconfigs/pull/16834
+# and  https://github.com/easybuilders/easybuild-easyconfigs/pull/17107#issuecomment-1432947172
+preconfigopts = (
+    "sed -i"
+    " -e 's|@MPIEXEC@ -n 4 ./tst_parallel5|echo \"skipped by EasyBuild\"|g'"
+    " -e 's|@MPIEXEC@ -n 4 ./tst_parallel_zlib|echo \"skipped by EasyBuild\"|g'"
+    " -e 's|@MPIEXEC@ -n 4 ./tst_parallel_compress|echo \"skipped by EasyBuild\"|g'"
+    # disable check for H5 plugins
+    " -e '10,23d'"
+    " %(builddir)s/%(namelower)s-c-%(version)s/nc_test4/run_par_test.sh.in &&"
+)
+
+# make sure both static and shared libs are built
+# and disable "remote" tests that access a unreliable external test server over internet
+# enable PnetCDF
+# enable nczarr
+# specify directory for plugins
+configopts = [
+    "-DENABLE_PNETCDF=ON  -DENABLE_NCZARR=ON -DPLUGIN_INSTALL_DIR='%(installdir)s/lib' \
+     -DNETCDF_ENABLE_DAP_REMOTE_TESTS=OFF -DBUILD_SHARED_LIBS=OFF",
+    "-DENABLE_PNETCDF=ON  -DENABLE_NCZARR=ON -DPLUGIN_INSTALL_DIR='%(installdir)s/lib' \
+     -DNETCDF_ENABLE_DAP_REMOTE_TESTS=OFF -DBUILD_SHARED_LIBS=ON",
+]
+
+# set HDF5_PLUGIN_PATH to netCDF interface libraries
+modextravars = {
+    'HDF5_PLUGIN_PATH': '%(installdir)s/lib/',
+}
+
+runtest = 'test'
+
+moduleclass = 'data'

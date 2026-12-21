@@ -1,0 +1,49 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'torchaudio'
+version = '2.11.0'
+versionsuffix = '-CUDA-%(cudaver)s'
+
+homepage = 'https://github.com/pytorch/audio'
+description = "Data manipulation and transformation for audio signal processing, powered by PyTorch"
+
+toolchain = {'name': 'foss', 'version': '2026.1'}
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM),
+    ('Python', '3.14.2'),
+    ('PyTorch', '2.14.1', versionsuffix),
+    ('SciPy-bundle', '2026.05', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+]
+
+# SoX backends were removed upstream; load/save use the optional TorchCodec package.
+# Use the same CUDA wheel variant as PyTorch and retain its exact Python package version.
+exts_list = [
+    (name, version + '+cu130', {
+        'easyblock': 'PythonPackage',
+        'source_urls': ['https://download.pytorch.org/whl/cu130/'],
+        'sources': [{
+            'download_filename': f'{name}-{version}%2Bcu130-cp314-cp314-manylinux_2_28_%(arch)s.whl',
+            'filename': '%(name)s-%(version)s-cp314-cp314-manylinux_2_28_%(arch)s.whl',
+        }],
+        'checksums': [{
+            'torchaudio-2.11.0+cu130-cp314-cp314-manylinux_2_28_aarch64.whl':
+                '0a36531ffb90f0b1870e994bc57643bf6466fd8c290b5b9b2b36dadc3445d0c0',
+            'torchaudio-2.11.0+cu130-cp314-cp314-manylinux_2_28_x86_64.whl':
+                '378b49671b581114a2d25d40928f12a150872feadf11669a63f573e81c78019a',
+        }],
+    }),
+]
+
+sanity_check_paths = {
+    'files': [],
+    'dirs': ['lib/python%(pyshortver)s/site-packages/torchaudio'],
+}
+sanity_check_commands = [
+    "python -c 'import torchaudio; assert torchaudio._extension._IS_TORCHAUDIO_EXT_AVAILABLE'",
+    "python -c 'import torch, torchaudio; x = torch.arange(16, dtype=torch.float32) / 16; "
+    "c = torch.tensor([1.]); y = torchaudio.functional.lfilter(x, c, c); assert torch.allclose(x, y)'",
+]
+
+moduleclass = 'lib'

@@ -1,0 +1,79 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PackedBinary'
+
+name = 'cuQuantum'
+version = '26.09.0'
+
+# Removed versionsuffix and CUDA-1X in filename
+# since hook a CI grabs the correct CUDA per system
+homepage = 'https://docs.nvidia.com/cuda/cuquantum/latest/index.html'
+description = """NVIDIA cuQuantum SDK is a high-performance library
+for quantum information science and beyond.
+Currently its primary target is quantum circuit
+simulations and it consists of two major components:
+
+        cuStateVec: a high-performance library for
+                    state vector computations
+
+        cuTensorNet: a high-performance library for
+                     tensor network computations
+"""
+
+toolchain = {'name': 'gompi', 'version': '2026.1'}
+
+local_arch = {
+    'aarch64': 'sbsa'
+}
+source_urls = [
+    'https://developer.download.nvidia.com/compute/cuquantum/redist/cuquantum/linux-%s/' % local_arch.get(ARCH, ARCH)
+]
+sources = ['cuquantum-linux-%s-26.09.0.8_cuda%%(cudaver)s-archive.tar.xz' % local_arch.get(ARCH, ARCH)]
+
+checksums = [{
+    'cuquantum-linux-sbsa-26.09.0.8_cuda13-archive.tar.xz':
+        '5698f5a97572e35653d55d87fc15428ea4a10911e711b82e0d5162efc152db67',
+    'cuquantum-linux-x86_64-26.09.0.8_cuda13-archive.tar.xz':
+        '92ecbba2b5783db20a966aa67e24206501eef3907ec09dd51cfb4753aea65731',
+    'cuquantum-linux-sbsa-26.09.0.8_cuda12-archive.tar.xz':
+        '23089657fd50470cdcfbccb48acc36e501ec3b927fa58279b8729a85e99078cb',
+    'cuquantum-linux-x86_64-26.09.0.8_cuda12-archive.tar.xz':
+        'b908cc21b032a83cf3c157a00e5fb230efa54035920d20a73c16568e6ee17ad7',
+}]
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM),
+    ('cuTENSOR', '2.8.1.0', '-CUDA-%(cudaver)s', SYSTEM),
+]
+
+postinstallcmds = [
+    (  # from %(installdir)s/distributed_interfaces/activate_mpi_cutn.sh
+        'cd %(installdir)s/distributed_interfaces/ && '
+        'mpicc -shared -std=c99 -fPIC '
+        '-I${EBROOTCUDA}/include -I../include '
+        'cutensornet_distributed_interface_mpi.c '
+        '-o libcutensornet_distributed_interface_mpi.so '
+    ),
+    (  # from %(installdir)s/distributed_interfaces/activate_mpi_cudm.sh
+        'cd %(installdir)s/distributed_interfaces/ && '
+        'mpicc -shared -std=c99 -fPIC '
+        '-I${EBROOTCUDA}/include -I../include '
+        'cudensitymat_distributed_interface_mpi.c '
+        '-o libcudensitymat_distributed_interface_mpi.so '
+    ),
+]
+
+modextrapaths = {
+    'CUTENSORNET_COMM_LIB': 'distributed_interfaces/libcutensornet_distributed_interface_mpi.so',
+    'CUDENSITYMAT_COMM_LIB': 'distributed_interfaces/libcudensitymat_distributed_interface_mpi.so',
+}
+
+sanity_check_paths = {
+    'files': ['include/custatevec.h', 'include/cutensornet.h',
+              'include/cutensornet/types.h',
+              'distributed_interfaces/libcudensitymat_distributed_interface_mpi.so',
+              'distributed_interfaces/libcutensornet_distributed_interface_mpi.so',
+              'include/cutensornet/typesDistributed.h', 'LICENSE'],
+    'dirs': ['distributed_interfaces', 'include', 'lib'],
+}
+
+moduleclass = 'quantum'

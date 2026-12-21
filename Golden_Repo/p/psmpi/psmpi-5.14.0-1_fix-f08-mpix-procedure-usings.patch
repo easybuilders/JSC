@@ -1,0 +1,22 @@
+Make the F08 binding generator also track MPIX_* procedure interface types, so
+the generated use_mpi_f08 interface bodies import the MPIX compressor callback
+abstract interfaces from mpi_f08_callbacks.
+
+Without this, the PROCEDURE(MPIX_Compressor_*_function) dummy arguments rely on
+host association from the module-level "USE :: mpi_f08_callbacks", which
+gfortran accepts but flang rejects while compiling pmpi_f08.f90:
+
+  error: 'mpix_compressor_req_init_function' is not a procedure
+  error: No explicit type declared for 'mpix_compressor_req_init_function'
+
+--- a/mpich2/maint/local_python/binding_f08.py
++++ b/mpich2/maint/local_python/binding_f08.py
+@@ -965,7 +965,7 @@
+         uses[RE.m.group(1)] = 1
+     elif RE.match(r'CHARACTER\(len=(MPI_\w+)\)', decl, re.IGNORECASE):
+         uses[RE.m.group(1)] = 1
+-    elif RE.match(r'procedure\((MPI_\w+)\)', decl, re.IGNORECASE):
++    elif RE.match(r'procedure\((MPIX?_\w+)\)', decl, re.IGNORECASE):
+         uses[RE.m.group(1)] = 1
+ 
+ def dump_F_uses(uses):

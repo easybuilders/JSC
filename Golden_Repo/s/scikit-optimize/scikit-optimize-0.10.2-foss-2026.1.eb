@@ -1,0 +1,28 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonPackage'
+
+name = 'scikit-optimize'
+version = '0.10.2'
+
+homepage = 'https://scikit-optimize.github.io'
+description = """
+Scikit-Optimize, or skopt, is a simple and efficient library to minimize (very) expensive
+and noisy black-box functions.
+"""
+
+toolchain = {'name': 'foss', 'version': '2026.1'}
+
+sources = ['scikit_optimize-%(version)s.tar.gz']
+checksums = ['00a3d91bf9015e292b6e7aaefe7e6cb95e8d25ce19adafd2cd88849e1a0b0da0']
+
+dependencies = [
+    ('Python', '3.14.2'),
+    ('SciPy-bundle', '2026.05', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('scikit-learn', '1.8.0', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('matplotlib', '3.10.9', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('pretty-yaml', '26.7.0'),
+]
+
+options = {'modulename': 'skopt'}
+
+moduleclass = 'lib'

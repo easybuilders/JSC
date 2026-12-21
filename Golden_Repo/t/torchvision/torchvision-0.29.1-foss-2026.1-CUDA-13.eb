@@ -1,0 +1,48 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'torchvision'
+version = '0.29.1'
+versionsuffix = '-CUDA-%(cudaver)s'
+
+homepage = 'https://github.com/pytorch/vision'
+description = "Datasets, Transforms and Models specific to Computer Vision"
+
+toolchain = {'name': 'foss', 'version': '2026.1'}
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM),
+    ('Python', '3.14.2'),
+    ('Pillow', '12.2.0'),
+    ('PyTorch', '2.14.1', versionsuffix),
+]
+
+# Keep the module version separate from the CUDA local version in wheel metadata.
+exts_list = [
+    (name, version + '+cu130', {
+        'easyblock': 'PythonPackage',
+        'source_urls': ['https://download.pytorch.org/whl/cu130/'],
+        'sources': [{
+            'download_filename': f'{name}-{version}%2Bcu130-cp314-cp314-manylinux_2_28_%(arch)s.whl',
+            'filename': '%(name)s-%(version)s-cp314-cp314-manylinux_2_28_%(arch)s.whl',
+        }],
+        'checksums': [{
+            'torchvision-0.29.1+cu130-cp314-cp314-manylinux_2_28_aarch64.whl':
+                'd8170a75be946438b1e49a3958d6a08a95d4fdb5f9cb4f5739a96985ee424c57',
+            'torchvision-0.29.1+cu130-cp314-cp314-manylinux_2_28_x86_64.whl':
+                'a5bdad667005c14e442ddf7933c048e021834afaf48e64b920caeb6bd1cd7d15',
+        }],
+    }),
+]
+
+sanity_check_paths = {
+    'files': [],
+    'dirs': ['lib/python%(pyshortver)s/site-packages/torchvision'],
+}
+sanity_check_commands = [
+    "python -c 'import torchvision; assert torchvision.extension._has_ops()'",
+    "python -c 'import torch; from torchvision.ops import nms; "
+    "assert nms(torch.tensor([[0., 0., 1., 1.]]), torch.tensor([1.]), 0.5).tolist() == [0]'",
+]
+
+moduleclass = 'vis'

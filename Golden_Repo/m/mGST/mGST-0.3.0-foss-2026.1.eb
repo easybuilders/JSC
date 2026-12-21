@@ -1,0 +1,62 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'mGST'
+version = '0.3.0'
+
+homepage = 'https://github.com/rabrie/mGST'
+description = """This repository contains the Python implementation of a flexible
+and efficient gate set tomography technique based on low-rank approximations,
+as described in the following research paper:
+
+Title: Compressive gate set tomography
+Authors: Raphael Brieger, Ingo Roth, and Martin Kliesch
+"""
+
+toolchain = {'name': 'foss', 'version': '2026.1'}
+
+builddependencies = [
+    ('hatchling', '1.29.0'),
+    ('pybind11', '3.0.4'),
+]
+
+dependencies = [
+    ('Python', '3.14.2'),
+    ('CUDA', '13', '', SYSTEM),
+    ('matplotlib', '3.10.9', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('numba', '0.65.1', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('plotly.py', '7.0.0'),
+    ('networkx', '3.6.1', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('tqdm', '4.67.3'),
+    # Certain pygsti functions (e.g., pygsti.baseobjs.opcalc)
+    # require cython as dependency
+    ('Cython', '3.2.4'),
+]
+
+exts_list = [
+    ('stim', '1.16.0', {
+        'patches': ['stim-1.16.0-pybind11-3.patch'],
+        'checksums': [
+            {'%(name)s-%(version)s.tar.gz':
+             '9092a996429dcf616d8d4ca01fec886b7b310caf9425a39fcfe499005636bd52'},
+            {'stim-1.16.0-pybind11-3.patch':
+             'a123f1d0d371b050987921636f6b1e032b81b274bb9eb59e6d371fc0f5a6b230'},
+        ],
+    }),
+    ('pygsti', '0.9.14', {
+        'checksums': ['54dc93407d1c75088507185856608a2525a8f56af43cb8ec59d0a78a347ec622'],
+    }),
+    (name, version, {
+        'modulename': 'mGST',
+        'source_tmpl': 'v%(version)s.tar.gz',
+        'source_urls': ['https://github.com/rabrie/mGST/archive/refs/tags/'],
+        'checksums': ['ef4c5508a40a0599f1cbf27727af20a87aa83a4a9fe6e24a70cdc88f0fa94054'],
+    }),
+]
+
+sanity_check_paths = {
+    'files': ['lib/python%(pyshortver)s/site-packages/mGST/__init__.py'],
+    'dirs': ['lib/python%(pyshortver)s/site-packages'],
+}
+
+moduleclass = 'quantum'

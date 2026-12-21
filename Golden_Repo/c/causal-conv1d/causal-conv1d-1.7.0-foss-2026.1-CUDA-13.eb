@@ -1,0 +1,43 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonPackage'
+
+name = 'causal-conv1d'
+version = '1.7.0'
+versionsuffix = '-CUDA-%(cudaver)s'
+
+homepage = 'https://github.com/Dao-AILab/causal-conv1d'
+description = 'Causal depthwise Conv1d in CUDA with a PyTorch interface.'
+
+toolchain = {'name': 'foss', 'version': '2026.1'}
+toolchainopts = {'pic': True}
+
+sources = ['causal_conv1d-%(version)s.tar.gz']
+patches = ['causal-conv1d-1.7.0-respect-cuda-arch-list.patch']
+checksums = [
+    '3202758494eaa7b597ce1c282dfa188889506bfcb92cad3c407d26736bfcd32b',
+    '8eac9727ac57cac393e275a6e285f4d56e910420328703c48019eadc6212b17e',
+]
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM),
+    ('Python', '3.14.2'),
+    ('PyTorch', '2.14.1', versionsuffix),
+    ('ninja-python', '1.13.0', '', ('GCCcore', '15.2.0')),
+]
+
+# Disable upstream's untracked wheel download and compile with the loaded PyTorch.
+preinstallopts = 'export CAUSAL_CONV1D_FORCE_BUILD=TRUE && '
+preinstallopts += 'export MAX_JOBS=%(parallel)s && '
+preinstallopts += 'export TORCH_CUDA_ARCH_LIST="%(cuda_cc_semicolon_sep)s" && '
+
+options = {'modulename': 'causal_conv1d'}
+
+sanity_check_paths = {
+    'files': [],
+    'dirs': ['lib/python%(pyshortver)s/site-packages/causal_conv1d'],
+}
+sanity_check_commands = [
+    "python -c 'import causal_conv1d, causal_conv1d_cuda; assert causal_conv1d.__version__ == \"1.7.0\"'",
+]
+
+moduleclass = 'lib'

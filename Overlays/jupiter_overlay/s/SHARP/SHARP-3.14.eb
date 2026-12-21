@@ -1,0 +1,65 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'MakeCp'
+
+name = 'SHARP'
+version = '3.14'
+local_hpcx_version = '2.26'
+
+homepage = 'https://networking-docs.nvidia.com/software/accelerator-software#nvidiatab-nvidia-sharp'
+description = """
+NVIDIA Scalable Hierarchical Aggregation and Reduction Protocol (SHARP™) improves the performance
+of MPI operations by offloading them from the CPU to the switch network and eliminating the need
+to send data multiple times, decreasing the amount of data traversing the network and
+dramatically reducing MPI operation time.
+
+This package also includes NCCL plug-ins for switch-based collectives (SHARP).
+"""
+toolchain = SYSTEM
+
+# By downloading, you accept the HPC-X Software License Agreement
+# https://developer.nvidia.com/networking/hpc-x/eula
+local_tarball_tmpl = 'hpcx-v%s-gcc-doca_ofed-redhat9-cuda%%(cudaver)s-%s.tbz'
+source_urls = ['https://content.mellanox.com/hpc/hpc-x/v%s_cuda%%(cudaver)s/' % local_hpcx_version]
+sources = [local_tarball_tmpl % (local_hpcx_version, '%(arch)s')]
+checksums = [
+    {
+        local_tarball_tmpl % (local_hpcx_version, 'aarch64'):
+            '9487d496dac70026b4e957ff7a894a80209a3746f1ebdfe20624b9aed6b15ad5',
+        local_tarball_tmpl % (local_hpcx_version, 'x86_64'):
+            'cedd5a1e8aac4ae5df7efa9f5d3aaaf1e14c5aeb4c8b06173c199488d2e198dd',
+    }
+]
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM)
+]
+
+skipsteps = ['build']
+
+files_to_copy = [
+    'nccl_spectrum-x_plugin',
+    'sharp/share/doc',
+    'sharp/lib',
+    'sharp/include',
+    'sharp/bin',
+]
+
+postinstallcmds = [
+    'rm %(installdir)s/bin/sharp_am*',
+]
+
+modextrapaths = {
+    'LD_LIBRARY_PATH': 'nccl_spectrum-x_plugin/lib',
+}
+
+modextravars = {
+    'SHARP_COLL_ENABLE_SAT': '1',
+    'SHARP_SMX_SOCK_ADDR_FAMILY': 'ipv4',
+}
+
+sanity_check_paths = {
+    'files': ['lib/libsharp.so', 'nccl_spectrum-x_plugin/lib/libnccl-net.so'],
+    'dirs': [],
+}
+
+moduleclass = 'lib'

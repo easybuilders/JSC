@@ -1,0 +1,41 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'Tarball'
+
+name = 'cuFFTMp'
+
+version = '12.6.0'
+local_build_ver = '3'
+versionsuffix = '-CUDA-%(cudaver)s'
+
+homepage = 'https://docs.nvidia.com/cuda/cufftmp/index.html'
+description = """
+NVIDIA cuFFTMp is a high-performance, multi-node, multi-process
+implementation of cuFFT that provides the most efficient distributed
+FFT operations for any scale of GPU cluster.
+"""
+
+toolchain = {'name': 'gompi', 'version': '2026.1'}
+
+local_arch = 'sbsa' if ARCH == 'aarch64' else 'x86_64'
+source_urls = [f'https://developer.download.nvidia.com/compute/cufftmp/redist/libcufftmp/linux-{local_arch}/']
+sources = [f'libcufftmp-linux-{local_arch}-%(version)s.{local_build_ver}_cuda%(cudamajver)s-archive.tar.xz']
+checksums = [
+    {
+        f'libcufftmp-linux-sbsa-%(version)s.{local_build_ver}_cuda%(cudamajver)s-archive.tar.xz':
+            '6a085d5bc39113adfd92870f264ab95ad05202f79a7567b62d532d687e379f28',
+        f'libcufftmp-linux-x86_64-%(version)s.{local_build_ver}_cuda%(cudamajver)s-archive.tar.xz':
+            '3177d29d0c14563a3b1844599a1dcbc46d7128b8a0e828cfd8b49a0c64ead437',
+    }
+]
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM),
+    ('NVSHMEM', '3.8.0', versionsuffix),  # cufftMp.so links against libnvshmem_host.so.3
+]
+
+sanity_check_paths = {
+    'dirs': ['lib', 'include'],
+    'files': ['LICENSE', f'lib/libcufftMp.{SHLIB_EXT}', 'include/cufftMp.h']
+}
+
+moduleclass = 'math'

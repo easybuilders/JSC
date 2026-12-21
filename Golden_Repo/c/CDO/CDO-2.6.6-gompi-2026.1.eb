@@ -1,0 +1,55 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'ConfigureMake'
+
+name = 'CDO'
+version = '2.6.6'
+
+homepage = 'https://code.zmaw.de/projects/cdo'
+description = """CDO is a collection of command line Operators to manipulate and analyse Climate and NWP model Data."""
+
+toolchain = {'name': 'gompi', 'version': '2026.1'}
+toolchainopts = {'usempi': True, 'cstd': 'c++20'}
+
+source_urls = ['https://code.mpimet.mpg.de/attachments/download/30254/']
+sources = ['cdo-%(version)s_1.tar.gz']
+checksums = ['8a98fe0e0969c4ced89030ab0b755fe9578ce4df3989cc86480fcf9c89a6d91f']
+
+# sources = [SOURCELOWER_TAR_GZ]
+builddependencies = [
+    ('pkgconf', '2.5.1'),
+]
+
+dependencies = [
+    ('cURL', '8.17.0'),
+    ('ecCodes', '2.50.1'),
+    ('FFTW', '3.3.10'),
+    ('HDF5', '2.2.0'),
+    ('libxml2', '2.15.1'),
+    ('netCDF', '4.10.1'),
+    ('PROJ', '9.8.1'),
+    ('Szip', '2.1.1'),
+    ('UDUNITS', '2.2.28'),
+    ('util-linux', '2.42'),
+]
+
+# Build libcdi
+configopts = "--enable-cdi-lib "
+
+# Use dependencies from EasyBuild
+configopts += "--with-curl=$EBROOTCURL --with-eccodes=$EBROOTECCODES --with-fftw3 --with-hdf5=$EBROOTHDF5 "
+configopts += "--with-netcdf=$EBROOTNETCDF --with-proj=$EBROOTPROJ --with-szlib=$EBROOTSZIP "
+configopts += "--with-udunits2=$EBROOTUDUNITS --with-util-linux-uuid=$EBROOTUTILMINLINUX "
+
+# Make sure to add Fortran runtime libraries
+# configopts += 'LIBS="$LIBS -fortranlibs" '
+configopts += 'CPPFLAGS="$CPPFLAGS -DgFortran" '
+
+sanity_check_paths = {
+    'files': ['bin/cdo', 'lib/libcdi.a', 'lib/libcdi.%s' % SHLIB_EXT],
+    'dirs': ['include'],
+}
+
+sanity_check_commands = [
+    "cdo --version  2>&1 | grep 'Climate Data Operators version %(version)s'"]
+
+moduleclass = 'data'

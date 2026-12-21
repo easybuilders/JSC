@@ -1,0 +1,42 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonBundle'
+
+name = 'ParityOS'
+version = '3.2.0'
+
+homepage = 'https://parityqc.com/parityos'
+description = """We created ParityOS with the aim to offer an all-in-one
+solution to solve real-world problems on quantum computers.
+"""
+
+toolchain = {'name': 'GCC', 'version': '15.2.0'}
+
+builddependencies = [
+    ('hatchling', '1.29.0'),
+]
+
+dependencies = [
+    ('binutils', '2.45'),
+    ('Python', '3.14.2'),
+    ('SciPy-bundle', '2026.05', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('Python-bundle-PyPI', '2026.04'),
+    ('sympy', '1.14.0', '', ('gcccoreflexiblas', '15.2.0-3.5.0')),
+    ('typing-extensions', '4.15.0'),
+    ('ruamel.yaml', '0.19.1'),
+]
+
+exts_list = [
+    ('parityos_serialization', '0.1.1', {
+        'checksums': ['67f6892318a952346fe6082ef0f3c985ed0b4c0d9787975cff7b03c01e337750'],
+    }),
+    ('parityos', version, {
+        'checksums': ['cf3906247953af9f1ee5ba9ed7422b7b79e940d71beacfa4ca095b56cb27c17a'],
+    }),
+]
+
+sanity_check_commands = [
+    'python -c "import parityos"',
+    'python -c "import parityos_serialization"',
+]
+
+moduleclass = 'quantum'

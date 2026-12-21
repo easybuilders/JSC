@@ -32,7 +32,7 @@ exts_default_options = {'source_urls': [PYPI_LOWER_SOURCE]}
 
 # For testing with new versions of CuPy, please enable the slow testing setting below,
 # but switch to the much lighter fast testing before submitting the .eb file, so users
-# can install on GPUs with moderate RAM.
+# can install on GPUs with moderate  RAM.
 
 exts_list = [
     ('fastrlock', '0.8.3', {

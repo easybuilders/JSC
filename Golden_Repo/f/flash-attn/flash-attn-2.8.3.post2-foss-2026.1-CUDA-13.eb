@@ -1,0 +1,51 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonPackage'
+
+name = 'flash-attn'
+version = '2.8.3.post2'
+versionsuffix = '-CUDA-%(cudaver)s'
+
+homepage = 'https://github.com/Dao-AILab/flash-attention'
+description = 'FlashAttention-2: fast and memory-efficient exact attention for Ampere and newer NVIDIA GPUs.'
+
+toolchain = {'name': 'foss', 'version': '2026.1'}
+toolchainopts = {'pic': True}
+
+sources = ['flash_attn-%(version)s.tar.gz']
+patches = ['flash-attn-2.8.3.post2-cxx20.patch']
+checksums = [
+    'd0f9f0b08a986cdeadbffcf5ec8b3a8f514366c68ad1853d3ab061bc83cc340b',
+    'f616c57927fcaab3134cc3576198cd633b6d1161d8bedcc76feef7b866e2a643',
+]
+
+builddependencies = [
+    ('ninja-python', '1.13.0', '', ('GCCcore', '15.2.0')),
+    ('psutil', '7.2.1', '', ('GCCcore', '15.2.0')),
+]
+
+dependencies = [
+    ('CUDA', '13', '', SYSTEM),
+    ('Python', '3.14.2'),
+    ('PyTorch', '2.14.1', versionsuffix),
+    ('einops', '0.8.1', '', ('GCCcore', '15.2.0')),
+]
+
+# Build against the loaded PyTorch ABI, without upstream's guessed wheel download.
+preinstallopts = 'export FLASH_ATTENTION_FORCE_BUILD=TRUE && '
+# FA2 requires SM80 or newer; map the stage's legacy SM75 target to SM80.
+# Unsupported systems are excluded by the site installation hook.
+preinstallopts += 'export FLASH_ATTN_CUDA_ARCHS=$(echo "%(cuda_cc_semicolon_sep)s" | sed "s/\\.//g;s/75/80/g") && '
+preinstallopts += 'export MAX_JOBS=%(parallel)s && '
+preinstallopts += 'export NVCC_THREADS=2 && '
+
+options = {'modulename': 'flash_attn'}
+
+sanity_check_paths = {
+    'files': [],
+    'dirs': ['lib/python%(pyshortver)s/site-packages/flash_attn'],
+}
+sanity_check_commands = [
+    "python -c 'import flash_attn, flash_attn_2_cuda; assert flash_attn.__version__ == \"2.8.3.post2\"'",
+]
+
+moduleclass = 'lib'

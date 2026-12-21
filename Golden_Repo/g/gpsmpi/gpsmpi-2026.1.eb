@@ -1,0 +1,20 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'Toolchain'
+
+name = 'gpsmpi'
+version = '2026.1'
+
+homepage = '(none)'
+description = 'GCC and GFortran based compiler toolchain, including ParaStation MPI support.'
+
+
+toolchain = SYSTEM
+
+local_compiler = ('GCC', '15.2.0')
+
+dependencies = [
+    local_compiler,
+    ('psmpi', '5.14.0-1', '', local_compiler),
+]
+
+moduleclass = 'toolchain'

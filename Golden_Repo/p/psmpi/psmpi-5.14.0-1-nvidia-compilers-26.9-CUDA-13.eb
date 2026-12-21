@@ -1,0 +1,55 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+name = 'psmpi'
+version = '5.14.0-1'
+
+homepage = 'http://www.par-tec.com'
+description = """ParaStation MPI is an open source high-performance MPI implementation,
+based on MPICH. It provides extra low level communication libraries and integration with
+various batch systems for tighter process control.
+"""
+
+toolchain = {'name': 'nvidia-compilers', 'version': '26.9-CUDA-13'}
+
+source_urls = ['https://github.com/ParaStation/psmpi/archive/refs/tags/']
+sources = [VERSION_TAR_GZ]
+checksums = [
+    {'5.14.0-1.tar.gz': '9813b9155b2ee539a7a2a5f73e36fd56ca203996c8e042537d0d86ab93f4dc6a'}
+]
+
+builddependencies = [
+    ('Autotools', '20250626'),
+]
+
+dependencies = [
+    ('pscom', '6-default'),
+    # needed due to the inclusion of hwloc
+    ('libxml2', '2.15.1'),
+    # Including CUDA here to trigger the hook to add the gpu property, and because it is actually needed
+    ('CUDA', '13', '', SYSTEM),
+    ('UCX', 'default'),
+    ('PMIx', '5.0.11'),
+    ('UCC', 'default'),
+]
+
+unrecognized_configure_options = 'warn'
+
+preconfigopts = './autogen.sh && '
+
+mpich_opts = '--enable-static --with-file-system=ufs+gpfs --enable-romio'
+
+configopts = '--with-ucc=$EBROOTUCC --with-cuda-sm=%(cuda_int_comma_sep)s'
+
+# Config options are not correctly propagated to the MPICH configure, causing build failures due to
+# PIC and libtool removing the -Wl from -Wl,--allow-shlib-undefined. To avoid these, we need to do
+# some patching of the generated Makefile of MPICH.
+# Using toolchainopts doesn't work, as the environment is ignored.
+prebuildopts = 'sed -i "s/-Wl,--allow-shlib-undefined//g" mpich2/Makefile && '
+prebuildopts += 'sed -i "s/CFLAGS =/CFLAGS = -fPIC/g" mpich2/Makefile && '
+prebuildopts += 'sed -i "s/CXXFLAGS =/CXXFLAGS = -fPIC/g" mpich2/Makefile && '
+prebuildopts += 'sed -i "s/FFLAGS =/FFLAGS = -fPIC/g" mpich2/Makefile && '
+
+threaded = False
+
+cuda = True
+
+moduleclass = 'mpi'

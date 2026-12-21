@@ -1,0 +1,26 @@
+# This file is part of JSC's public easybuild repository (https://github.com/easybuilders/jsc)
+easyblock = 'PythonPackage'
+
+name = 'einops'
+version = '0.8.1'
+
+homepage = 'https://github.com/arogozhnikov/einops'
+description = 'Flexible tensor operations for deep learning, with a readable and reliable notation.'
+
+toolchain = {'name': 'GCCcore', 'version': '15.2.0'}
+
+sources = [SOURCE_TAR_GZ]
+checksums = ['de5d960a7a761225532e0f1959e5315ebeafc0cd43394732f103ca44b9837e84']
+
+builddependencies = [
+    ('binutils', '2.45'),
+    ('hatchling', '1.29.0'),
+]
+dependencies = [('Python', '3.14.2')]
+
+sanity_check_paths = {
+    'files': ['lib/python%(pyshortver)s/site-packages/einops/__init__.py'],
+    'dirs': [],
+}
+
+moduleclass = 'lib'
